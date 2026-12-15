@@ -6,10 +6,12 @@
 > 1. the **Featured Projects** landing section → the **Depth Gallery**
 > 2. the **project detail page** → the **Studio Split**
 >
-> **Status of the code below:** every value, timing and geometry in this prompt was
-> taken from **working, rendering prototypes** at `prototype_featured/lib/variant_e.dart`
-> (Depth Gallery) and `prototype_featured/lib/variant_j.dart` (Studio Split). Both
-> were built, rendered in a real browser and screenshot-verified at 1440 px. The
+> **Status of the code below:** the sizes, timings and geometry come from the
+> prototypes at `prototype_featured/lib/variant_e.dart` (Depth Gallery) and
+> `prototype_featured/lib/variant_j.dart` (Studio Split), and were checked against
+> that code on 2026-12-15. The prototypes were only captured at **1440 px, light
+> theme, English**, and Studio Split only ever rendered *Egypt Abroad* with four
+> screens. Where this prompt goes beyond them it says **Not in the prototype**. The
 > screenshots are in `prototype_featured/shots/`:
 >
 > | file | what it shows |
@@ -89,19 +91,20 @@ cards. It is a **gallery wall**: one wide horizontal band per featured project,
 stacked vertically. Each band holds a portrait app capture on a lit plate, and the
 project's text sits beside it in the margin like a **museum wall label** — index
 number, title, subtitle, summary, tech chips, status. The side **alternates** band
-to band, giving the wall a rhythm. Behind the plate is a soft, blurred copy of the
-same image so the edge of the capture feels like depth rather than a hard cut. The
-surface stays light, soft and eye-friendly: near-white graphite with mint hairlines,
-never black cards, never harsh contrast.
+to band, giving the wall a rhythm. Depth comes from the bezel and one wide, soft
+shadow; there is no blurred copy of the image behind it. The surface stays light,
+soft and eye-friendly: near-white graphite with mint hairlines, never black cards,
+never harsh contrast.
 
 **Detail — Studio Split.** The project page becomes a **workspace**. A 360 px
 column on the left holds the app itself: the portrait capture in a slim device bezel
 sitting on a soft mint halo, with a **rail of thumbnails** underneath that swaps what
-the device is showing. The right column carries the story: an *At a glance* card with
+the device is showing. The column stays **pinned** while the story scrolls. The
+right column carries the story: an *At a glance* card with
 the summary and the numbers, *What I owned* as a numbered narrative, a collapsible
 *Technical notes* accordion, the walkthrough player inline, a facts strip, three
-related-work cards, and previous/next. On a phone the stage stacks above the story
-and the rail becomes a horizontal strip.
+related-work cards, and previous/next. On a phone and a tablet the stage stacks above
+the story.
 
 The two pages are a pair: the landing wall shows the work, the detail workspace
 lets you inspect it.
@@ -124,7 +127,8 @@ path alone so `round_two_projects_test.dart` keeps passing.)
 **C2 — The landing page shows poster stills only.** No `ProjectVideoPlayer`, no
 `ProjectMediaFrame`, no `VideoPlatformPicker` and no autoplaying video anywhere in
 the Featured Projects section. The video and screens showcase lives on the project
-detail page. This also removes ~83 MB of video from the landing page.
+detail page. This also stops the landing page from loading the four main walkthrough
+videos, about 62 MB on disk.
 
 **C3 — The landing section must remain a sliver.** `FeaturedProjectsSection` is
 inserted directly into a `CustomScrollView`. Keep it a sliver widget and keep the
@@ -137,13 +141,16 @@ machinery. Do not replace the player with a poster.
 
 **C5 — Accessibility is not optional.**
 - `MediaQuery.disableAnimationsOf(context)` must disable the plate settle, the
-  parallax, the halo breathe and the accordion animation. Under reduced motion the
-  plates are flat and fully opaque, and the accordion opens instantly.
+  parallax, the halo breathe, the rail border and the accordion animation. Under
+  reduced motion the plates are flat and fully opaque, and the accordion opens
+  instantly.
 - Every interactive element needs a real `Semantics` label and a visible mint focus
   ring.
-- Minimum 44×44 px touch targets — the 46 px rail thumbs qualify, the chevrons do not.
-- Never rely on colour alone: the active rail thumb is also the only one at full
-  opacity and the only one with the thicker border.
+- Minimum 44×44 px touch targets. The 46 px rail thumbs qualify. The prototype's
+  40 px back button does not, so make it 44. The whole accordion header row is the
+  target, not just its chevron.
+- Never rely on colour alone: the active rail thumb also has a thicker border and
+  `Semantics(selected: true)`.
 
 **C6 — RTL.** The site is bilingual and Arabic is RTL. All directional layout must
 use `EdgeInsetsDirectional`, `AlignmentDirectional`, `start`/`end` and signed
@@ -177,22 +184,31 @@ unrecognisable mush. **Present every capture in portrait framing** — the plate
 portrait device, and the walkthrough player letterboxes the portrait capture on a
 dark field rather than cropping it.
 
+**`cover.jpg` is byte-identical to the first screen** in all four featured projects
+that have media. Never show both in one list, or the same picture appears twice (the
+prototype's rail does exactly that). §6.1 gives the frame list to use.
+
 **Two featured projects have no media on disk.** `new-courier-app` and
-`alkharj-business-guide` declare videos in `assets/data/projects.json`, but
-`web/media/` has **no folder** for either — no cover, no poster, no video. Run
+`alkharj-business-guide` declare a cover and videos in `assets/data/projects.json`,
+but `web/media/` has **no folder** for either — no cover, no poster, no video. So
+`cover` is non-null and the load **fails**: the fallback must come from the image's
+`errorBuilder`, not only from a null check. Run
 `node tool/check_media.mjs` to confirm the current state before you start (it
 currently reports **39 of 54** referenced files ready; `profile.jpg` is missing
 too). Their plate and their device stage must render a **designed fallback**, never
 a broken image: a soft mint gradient field with the project title set large, and the
 project initials ghosted behind it. The prototype calls this `TypeTile`
-(`prototype_featured/lib/widgets.dart:224-289`) — port that treatment.
+(`prototype_featured/lib/widgets.dart:224-289`) — port that treatment and use it on
+the plate, the device stage, the related-work cards and the player. (Studio Split's
+prototype shows a plainer camera-icon tile, `TypeTileFallback`. Do not port that one.)
 
 ### 4. Landing section — Depth Gallery
 
 **Structure.** Keep the existing `SliverPadding` (1200 px max content width) and the
 existing `SectionTitle` header with `l10n.featuredProjects` and
-`l10n.eyebrowProjects` — reuse the widget, do not write a new one. Below it, add
-one muted intro line (`l10n.featuredProjectsIntro`, see §8). Then one **band** per
+`l10n.eyebrowProjects` — reuse the widget, do not write a new one. 8 px below it, add
+one intro line in `bodyMedium`, `mutedText` (`l10n.featuredProjectsIntro`, see §8),
+then 48 px. Then one **band** per
 featured project, in `order` order, only for projects where `featured` is true
 (there are 6).
 
@@ -209,9 +225,11 @@ outer margin : 48 px on the side the label sits on
 - Band 0, 2, 4 → plate on the **start** side, label on the end side.
 - Band 1, 3, 5 → label on the start side, plate on the end side.
 - The **plate** is the project's `cover` capture inside a slim device bezel:
-  230 px wide on desktop, with ~7 px bezel padding, radius 26, a hairline border and
-  a wide low-opacity shadow. The blurred copy of the same image sits behind it as a
-  soft colour field, so the capture reads as depth rather than a cut-out.
+  230 px wide on desktop and tablet, centred in its column, with 7 px bezel padding,
+  radius 26, the capture at `AspectRatio(0.5)` clipped to radius 20, a hairline
+  border and a wide low-opacity shadow (`offset (0, 14)`, `blur 34`, `spread -10`,
+  black at 0.14 light / 0.5 dark). This is `StagedShot`
+  (`prototype_featured/lib/widgets.dart:151-220`).
 - The **wall label** (see §4.1) is `mainAxisSize.min` and aligns to the start edge.
 
 **Band geometry (phone).** A `Column`: the plate (210 px wide, centred) → 24 px →
@@ -236,6 +254,14 @@ the affordance, so wrap the band in a `Semantics` button with the existing
 `l10n.openProject` label (it already takes a `{title}` placeholder). Keep the
 existing `Details` text button as well, but style it as the quiet link it is now.
 
+The tap target and the `Details` button are **Not in the prototype**, which has no
+navigation.
+
+**Hero.** Today the landing card and the detail page share a `Hero` tagged
+`project-{slug}`, and tests cover it (§10.2). Keep it: wrap the plate's device here
+and the stage's device on the detail page (§6.1), with a static poster as the flight
+shuttle and no `Hero` under reduced motion, as `project_media_frame.dart` does now.
+
 **4.2 — Motion.** The band settles as it crosses the middle of the viewport.
 For each band, compute `progress` in `0…1` where `0` is just entering from the
 bottom and `1` is fully past the top, then:
@@ -245,21 +271,30 @@ settle      = Curves.easeOutCubic.transform(((progress - 0.15) / 0.45).clamp(0, 
 opacity     = 0.25 + settle * 0.75        (clamped 0…1)
 rowOffset   = (1 - settle) * 28           (vertical, Transform.translate)
 plateOffset = (0.5 - progress) * 40       (vertical parallax, the plate drifts more)
-labelOffset = (0.5 - progress) * 16       (the label drifts less: it reads as fixed)
+labelOffset = (0.5 - progress) * 16       (phone only; on desktop and tablet the
+                                           label has no drift of its own)
 ```
 
-Under reduced motion, pin `progress` to `0.5` so every band is at opacity 1.0 with
-no parallax.
+Under reduced motion, pin `progress` to `0.5` and `settle` to `1`, so every band is at
+opacity 1.0 with no offset. (`progress` 0.5 alone gives a `settle` of about 0.99.)
 
-**4.3 — How to compute `progress`.** Two options, pick one and be consistent:
+**4.3 — How to compute `progress`.**
 - `RevealOnScroll` already exists and reveals once on first visibility. It is a
   one-shot fade, not a continuous parallax, so it cannot drive the parallax above.
   For the parallax, read the scroll offset and each band's `RenderBox` position —
   the prototype uses `viewportProgress()` in
-  `prototype_featured/lib/widgets.dart:442-449`. Port that helper into
-  `lib/presentation/widgets/` as a private utility inside the section, and drive it
-  from a `NotificationListener<ScrollMetricsNotification>` or a `ScrollController`
-  listener registered by the section.
+  `prototype_featured/lib/widgets.dart:442-449`. Port it as a private function in the
+  section file, and drive it from a listener on `Scrollable.of(context).position`,
+  added in `didChangeDependencies` and removed in `dispose`. Do **not** use
+  `ScrollMetricsNotification`: it fires when the content or viewport size changes,
+  not on an ordinary scroll.
+- Run one progress pass after the first layout
+  (`WidgetsBinding.instance.addPostFrameCallback`), and again when a lazily built band
+  first appears. Progress starts at 0, so without this a band that is already on
+  screen stays at 25 % opacity until the first scroll. The prototype does this in
+  `scheduleInitialProgress()`.
+- Measure the band from a key **outside** its own `Transform`, so the parallax does
+  not feed back into the measurement.
 - Keep the update cheap: only `setState` when a band's progress moves more than
   0.004, and only build the bands that are near the viewport.
 
@@ -271,7 +306,14 @@ the portfolio remains the hero's mint circle.
 
 ### 6. Detail page — Studio Split
 
-**Structure (desktop).** A `Row`:
+**Top bar.** Above both columns, then 28 px: a 44 px circular back button with a
+hairline border, 16 px, `l10n.featuredProjects` in `labelSmall` `mutedText`, and at
+the end edge the position counter (`01 / 06`) in `labelSmall`, `accentInk`,
+`letterSpacing` 1.2. Keep Flutter's `BackButton` widget, which the tests look for, and
+its current behaviour (`pop` when possible, else `go('/')`). Its arrow must mirror in
+Arabic. The counter counts **featured projects only**.
+
+**Structure (desktop, > 1024).** A `Row`:
 
 ```
 stage column : SizedBox(width: 360)
@@ -279,58 +321,93 @@ gutter       : 48 px
 narrative    : Expanded
 ```
 
-**Structure (phone).** A `Column`: the stage → 20 px → the rail → 28 px → the
-narrative. No side-by-side.
+The stage column (stage + rail) stays **pinned** while the narrative scrolls. Reuse
+the existing `_StickyColumns` in `project_page.dart`, changing its widths from
+380 / 32 to 360 / 48. The prototype's caption says "pinned" but its code does not pin.
+
+**Structure (phone and tablet, ≤ 1024).** A `Column`: the stage → the rail → 28 px →
+the narrative. No side-by-side. The prototype keeps the `Row` on tablet, but at 600 px
+that leaves the narrative only about 144 px, so do not copy it.
+
+**Non-featured projects use this page too** — there are 7, mostly with no screens and
+no video. Every block below is **omitted, with its spacing, when its data is empty**:
+stats, notes, walkthrough, facts, rail. The label and counter in the top bar are for
+featured projects only. A project with no `facts` keeps today's platform and status
+chips in front of its tech chips, so that information is not lost.
 
 **6.1 — The device stage.** A rounded container (radius 20, padding 34 px
 vertically, background `#EDEFE9` light / `#141817` dark) holding, centred:
 
-- a **mint halo**: a radial gradient in `accent` from `0.20 + t * 0.10` alpha at
-  the centre to 0 at the edge, where `t` is the breathe animation value. Padding
-  18 px around the device.
+- a **mint halo**: a circular radial gradient in `accent` from `0.20 + t * 0.10` alpha
+  at the centre to 0 at the edge, where `t` is the breathe animation value (pinned to
+  1 under reduced motion). Padding 18 px around the device.
 - the **device**: 244 px wide, ~7 px bezel padding, radius 26, white bezel in light
   theme, a hairline border, and a wide low-opacity shadow (`offset (0, 14)`,
   `blur 34`, `spread -10`). Inside, the portrait capture at `AspectRatio(0.5)`,
   clipped to radius 20.
 
 The stage shows **one frame at a time**, chosen by the rail. The frame list is
-`[cover, ...screens]` — the cover first, then the real in-app screenshots.
+`screens` when the project has any, otherwise `[cover]`. The prototype uses
+`[cover, ...screens]`, which shows the same picture twice (§3).
+
+**Full-screen viewer (Not in the prototype).** The rail replaces the thumbnail row of
+`ScreensGallery`, but the viewer must survive: tapping the device calls the existing
+`showScreensViewer(context, screens: project.screens, initialIndex: frame)`. It is a
+semantic button labelled with `l10n.screenshotOf`. With no screens the device is not
+tappable.
 
 **6.2 — The rail.** A horizontal row beneath the stage, 16 px below it. Each
 thumbnail is 46 × 46, radius 11, clipped to radius 9, with a 1 px `surfaceBorder`
-border; the **selected** thumb has a 1.6 px `accentInk` border and is the only one
-at full opacity. Gap 10 px. Tapping a thumb swaps the stage image with a 240 ms
-cross-fade + short slide. Every thumb is a semantic button labelled with the screen
-number (new key, §8).
+border; the **selected** thumb has a 1.6 px `accentInk` border. Gap 10 px. Tapping a
+thumb swaps the stage image **immediately**; only the thumb's border animates, over
+240 ms. Every thumb is a semantic button labelled with the screen number (new key, §8).
+
+The row must **scroll horizontally** and bring the selected thumb into view. The
+prototype uses a fixed `Row` with four screens; Egypt Abroad really has 8, which need
+438 px in a 360 px column. Hide the rail when there is only one frame.
 
 **6.3 — The narrative column**, in this order:
 
 1. **Title** in `headlineLarge` at 36 px.
 2. 10 px → **subtitle** in `titleMedium` at 17 px, `mutedText`.
-3. 18 px → **tech chips** (all of `project.tech`), reusing `TechChip`.
+3. 18 px → **tech chips** (all of `project.tech`), 8 px spacing, reusing `TechChip`.
+   Keep the `project-quick-facts` key on this `Wrap`.
+   Then, when `project.links` is not empty, 18 px → the existing `StoreBadges` and the
+   GitHub / live-site buttons, moved unchanged from the current page. **Not in the
+   prototype**, but Egypt Consulate Apps alone has 8 store links: do not lose them.
 4. 24 px → **At a glance** card: radius 16, 1 px `surfaceBorder`, background white
    at 0.6 (light) / white at 8 % (dark), padding 20. Inside: a `SectionLabel`-style
    eyebrow reading *At a glance* (accentInk rule + uppercase label), 16 px, the
    **summary** in `bodyLarge` at 16 px (`height` 1.6), 18 px, then the **stats** row
-   — four items, each 150 px wide: the value in `displayLarge` at 40 px, 8 px, the
-   label uppercased in `labelSmall` at 11 px with `letterSpacing` 1.2.
-5. 32 px → **What I owned**: eyebrow + numbered narrative. Each row is a 48 px
-   column holding the zero-padded index (`01`…`04`) in `accentInk`, 12 px, then the
-   bullet in `bodyLarge` at 16 px (`height` 1.55). 26 px between rows.
+   — two to four items in a `Wrap` (28 px spacing, 24 px run spacing), each 150 px
+   wide: the value in `displayLarge` at 40 px (`height` 1), 8 px, the label uppercased
+   in `labelSmall` at 11 px with `letterSpacing` 1.2.
+5. 32 px → **What I owned**: eyebrow, 18 px, then the numbered narrative. Each row is
+   a 48 px column holding the zero-padded index (`01`…`04`) in `headlineSmall` at
+   20 px, `accentInk`, then 12 px, then the bullet in `bodyLarge` at 16 px (`height`
+   1.55). 26 px between rows.
 6. 32 px → **Technical notes** accordion: radius 16, 1 px `surfaceBorder`. The
    header row (padding 18) holds the title and a chevron that rotates 0 → 0.5
    turns over 240 ms. The body animates open with `AnimatedSize` over 280 ms on
    `Curves.easeOutCubic` and holds one entry per note: the note title in
    `accentInk` at 14 px, 4 px, the note body in `mutedText` at 14 px (`height` 1.5).
-7. 32 px → **Walkthrough** eyebrow + the player (see §6.4).
+7. 32 px → **Walkthrough** eyebrow, 18 px, then the player (see §6.4).
 8. 32 px → **facts strip** (see §6.5).
-9. 32 px → **related work**: three sibling project cards, radius 16, 1 px
+9. 32 px → **related work**: the first three **other** featured projects in `order`,
+   16 px apart. Three equal columns on desktop and tablet, stacked full width on a
+   phone (the prototype never defined a phone layout). Each card is a link to its
+   project: radius 16, 1 px
    `surfaceBorder`, padding 16, a 150 px tall cover (radius 10) — the designed
    fallback tile when the sibling has no media — 14 px, the title in
    `titleMedium` at 15 px, 4 px, the subtitle in `bodySmall` at 12 px (max 2 lines).
 10. 24 px → **previous / next**: two bordered cards (radius 14, padding 16) with
     the label uppercased at 10 px `letterSpacing` 1.2 in `mutedText`, the project
-    title in `titleMedium` at 15 px, and a directional arrow at the outer edge.
+    title in `titleMedium` at 15 px, and a directional arrow at the outer edge. 16 px
+    apart; stacked on a phone. Keep the `previous-project` / `next-project` keys and
+    today's order: they walk through **all** projects and wrap, not only featured ones.
+
+Below the two columns keep the existing `ContactBand`, `FooterSection` and the pinned
+`NavBar`. The prototype leaves them out only because it is a mock-up.
 
 **6.4 — The walkthrough player.** Keep the existing `ProjectVideoPlayer` and
 `ProjectVideoControls` — do not build a new player. What changes is the **frame**:
@@ -338,35 +415,58 @@ the poster is a portrait capture, so render it inside a player chrome (radius 16
 background `#23272A`, padding 10) as a 16:10 panel where the portrait capture is
 **letterboxed on a dark field** (`BoxFit.contain` over `#141918`), with the play
 affordance and the scrubber beneath it. Do not crop the capture to fill 16:10.
+10 px below the panel, the video's `caption` in `labelSmall`, `mutedText`.
 Under reduced motion, the existing player already disables autoplay — keep that
 behaviour.
+
+The prototype has one still image here. The real page must also handle:
+
+- **Two platforms** (Alkharj Business Guide): the existing `VideoPlatformPicker` above
+  the panel, starting on `ProjectPage.platform` when it is set.
+- **Additional videos** (Milan, in Egypt Consulate Apps): one more panel with its own
+  caption for each, 24 px below the main one.
+- **A `web` recording**: it is landscape, so it fills the 16:10 panel.
+- **No video at all**: omit the whole Walkthrough block. The stage shows the cover.
+- **A video file that is missing**: the designed error card from §9.3.
+
+Every player needs the settled-route guard (§9.1).
 
 **6.5 — The facts strip.** A row separated by 1 px `surfaceBorder` rules top and
 bottom, padding 18 px vertically, with 1 px vertical dividers between columns and
 18 px of column padding. Each column: the **label** uppercased in `labelSmall` at
 11 px with `letterSpacing` 1.1 in `mutedText`, 6 px, then the **value** in
-`titleMedium` at 15 px (`height` 1.3). The facts are per-project data — add them to
-`assets/data/projects.json` (§7).
+`titleMedium` at 15 px (`height` 1.3). On a phone five columns do not fit: use a
+two-column grid with 18 px between rows and no vertical dividers (**Not in the
+prototype**). The facts are per-project data — add them to
+`assets/data/projects.json` (§8.1).
 
 ### 7 — Detail motion summary
 
 One `AnimationController` for the halo breathe
 (6 s, `repeat(reverse: true)`, started in `didChangeDependencies` only when motion
-is allowed), one `AnimatedSize` for the accordion, one cross-fade for the rail
-swap. No other timers.
+is allowed), one `AnimatedSize` plus a chevron rotation for the accordion, and one
+`AnimatedContainer` border per rail thumb. No other timers.
 
 ### 8. Data and localization changes
 
 **8.1 — `assets/data/projects.json`.** Add to every **featured** project:
 
 - `facts`: an array of `{ "en": { "label": "…", "value": "…" }, "ar": { … } }`
-  objects — five entries for most projects (Role, Team, Platforms, Status, Period).
+  objects — four or five per project. The labels differ by project.
 - `stats`: an array of `{ "en": { "value": "23", "label": "modules" }, "ar": { … } }`
-  objects — up to four.
+  objects — two to four.
 - `notes`: an array of `{ "en": { "title": "…", "body": "…" }, "ar": { … } }`
-  objects — the Technical-notes entries, three or four per project.
+  objects — the Technical-notes entries, up to four per project.
 
-Add `caption` to the existing `screens` entries so the gallery lightbox stops
+The English `facts` and `stats` for all six projects are drafted in
+`prototype_featured/lib/data.dart`. `notes` exist only for Egypt Abroad, in
+`variant_j.dart:365-386`; write the others from that project's existing `bullets` and
+omit the accordion rather than invent a claim. **This is résumé content: Mostafa must
+confirm every number and translation before it ships.** For every other field use
+`projects.json`, not the prototype: its tech lists and some subtitles are shortened,
+and it gives Daily Tasks a `status` that the real data does not have.
+
+Add `caption` to the existing `screens` entries so the full-screen viewer stops
 showing an empty caption. The model already supports it
 (`lib/core/models/project_screen.dart:5`); no project sets one today.
 
@@ -395,16 +495,15 @@ Existing keys you should reuse rather than duplicate: `featuredProjects`,
 
 ### 9. Correctness fixes that ship with this work
 
-These are real defects in the current code, not taste calls. Fix them as part of
+These are problems in the current code, not taste calls. Fix them as part of
 this change so the new pages do not inherit them.
 
-1. **Route-gate `LandscapeProjectFrame`.** It mounts a video player **without** the
-   settled-route guard that `ProjectMediaFrame` has, and the home page stays mounted
-   under project routes — so both can own a player for the same URL. See
+1. **Share the settled-route guard.** `ProjectMediaFrame` and `LandscapeProjectFrame`
+   both already wait for the route to settle before they mount a player, each with its
+   own copy of the same `AnimatedBuilder` (`project_media_frame.dart:39-50`,
+   `landscape_project_frame.dart:51-64`). The new walkthrough panel needs it too, so
+   move it into one helper. The reason it exists is in
    `.trail/learnings/2026-11-15-project-review-media-readiness-and-video-moustafa.md`.
-   Apply the same settled-route `AnimatedBuilder` pattern used in
-   `project_media_frame.dart:39-50`, and factor the duplicated logic out of both
-   files into one helper.
 2. **The video controller cap of 2** (`project_video_player.dart:15`) silently
    reverts videos to posters on a page with two platforms plus additional videos.
    Raise the cap, or surface a labelled poster when the cap is hit.
@@ -439,10 +538,18 @@ this change so the new pages do not inherit them.
 |---|---|---|---|
 | `test/presentation/projects_sections_test.dart:89-122` | `'the featured projects are a bento grid, mirrored in Arabic'` | ≥5 `PhoneFrame`s; the first card is wider than the second; tiles 2 and 3 share a row; they sit in two columns | 6 plates; **every band is the same width**; consecutive bands **alternate sides**; in Arabic the plate still leads on the start side |
 | `test/presentation/round_two_projects_test.dart:28-54` | `'last bento tile fills its row at $width'` | the `GlassCard` ancestor of the "Daily Tasks" title is 1200 px wide (or `width - 48`) | the Depth Gallery band containing "Daily Tasks" spans the content width; there is **no** `GlassCard` ancestor |
-| `test/presentation/project_page_test.dart:398-416` | `'videoless featured project uses a wide cover frame for $cover'` | a `LandscapeProjectFrame` is present on the detail page | the Studio Split **device stage** is present and shows the cover; there is no `LandscapeProjectFrame` |
+| `test/presentation/project_page_test.dart:398-416` | `'videoless featured project uses a wide cover frame for $cover'` | a `LandscapeProjectFrame` is present on the detail page | the Studio Split **device stage** is present and shows the cover; there is no `LandscapeProjectFrame` and no Walkthrough block |
+| `test/presentation/project_page_test.dart:498` and `:650`, `test/presentation/platform_gallery_test.dart` | the platform gallery keeps its selection and fits its videos | `ProjectPlatformGallery` is on the detail page | the same behaviour from `VideoPlatformPicker` + the walkthrough panel. If nothing uses `ProjectPlatformGallery` or `LandscapeProjectFrame` any more, delete the widget and its tests |
+| `test/presentation/screens_gallery_test.dart` | the thumbnail gallery and its viewer | `ScreensGallery` thumbnails open the viewer | the device stage opens the viewer and returns focus. Keep the viewer's own tests |
 
 **10.2 — Tests to update in place.**
 
+- `test/presentation/project_page_test.dart:527` (`'previous and next follow order and
+  wrap at both ends'`) — the keys, order and wrap stay. Switching to `push` (§9.7) may
+  need the route assertions adjusted.
+- `test/presentation/project_page_test.dart:566` (`'card and gallery share a static
+  Hero; flight creates no controller'`) and `:633` (no `Hero` under reduced motion) —
+  the Hero now joins the landing plate to the device stage.
 - `test/presentation/project_page_test.dart:175-209` (`'Milan demo stays Android with
   no duplicate Hero'`) — it looks for a `ProjectMediaFrame` for the additional
   Milan recording. Keep the recording, keep it Android, and keep the duplicate-Hero
@@ -464,13 +571,18 @@ this change so the new pages do not inherit them.
 4. `new-courier-app` and `alkharj-business-guide` render the designed fallback
    tile, not a broken image, on **both** the landing plate and the detail stage.
 5. The detail page's rail swaps the device image, and the selected thumb is the
-   only one with the accent border.
+   only one with the accent border. With 8 screens the rail does not overflow at 375,
+   800 and 1440 px, and no picture appears twice.
 6. The Technical-notes accordion opens and closes, and is open instantly under
    reduced motion.
 7. The walkthrough player letterboxes the portrait capture — it must not crop it.
 8. Focus can reach the rail thumbs and the accordion header, and the focused
    control shows the mint ring.
 9. The facts strip and the stats row read the new data fields, in both languages.
+10. A band that is on screen at first layout is at full opacity before any scroll.
+11. A non-featured project with no screens, video, facts, stats or notes renders with
+    no empty headings.
+12. Store links, the platform picker and the Milan recording are still on the page.
 
 Use the established helpers in `test/presentation/project_page_test.dart`:
 `helpers.pumpPage(tester, location: '/', width: w, reducedMotion: true)` and
@@ -490,8 +602,9 @@ colours.
       shift.
 - [ ] Every new surface is graphite + mint; no `project.accentColor` appears in
       the new landing or detail code.
-- [ ] The Arabic layout mirrors correctly: the gallery alternates on the start
-      side, and the device stage keeps its rail on the same side in both languages.
+- [ ] The Arabic layout mirrors correctly: the gallery alternates on the start side,
+      and the stage column sits on the start side in both languages.
+- [ ] Mostafa has confirmed the new `facts`, `stats`, `notes` and Arabic text.
 - [ ] `node tool/check_media.mjs` output is recorded in the summary, and any
       remaining missing files are listed as an open item — not silently ignored.
 - [ ] The eight fixes in §9 are done, or each one you skipped is written down as
