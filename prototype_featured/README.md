@@ -1,17 +1,43 @@
-# featured_prototype
+# featured_prototype — cinematic "Featured Projects" directions
 
-A new Flutter project.
+A standalone Flutter Web app that prototypes the cinematic redesign of the
+portfolio's Featured Projects section, plus the project-detail page directions.
+It is isolated from the real app: nothing under the main `lib/` is modified.
 
-## Getting Started
+## Setup
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+powershell -ExecutionPolicy Bypass -File tool/setup_media.ps1   # links the real posters
+flutter run -d chrome
+```
 
-A few resources to get you started if this is your first Flutter project:
+`tool/setup_media.ps1` creates a directory junction from
+`prototype_featured/web/media` to the main app's `web/media`, so the prototype
+shows the real screenshots without copying ~100 MB of images. The junction is
+machine-local and git-ignored; run the script again after a fresh clone.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run the tests
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+flutter analyze
+flutter test
+```
+
+## Variant switcher
+
+The sticky bar at the top switches between directions:
+
+| Group | Query | Directions |
+| --- | --- | --- |
+| Landing | `?v=0` … `?v=7` | A Spotlight Bento · B Editorial Filmstrip · C Depth Stack · D Scrollytelling · E Depth Gallery · F Spotlight Showcase · G Film Strip · H Editorial Mosaic |
+| Detail | `?v=8` … `?v=11` | I Editorial Case Study · J Studio Split · K Cinematic Showcase · L Segmented Deep Dive |
+
+`?capture=1` opens every scroll-driven fade, so a still screenshot shows the
+whole design instead of only the part that has scrolled into view.
+
+## Reference
+
+`docs/plans/featured-depth-stack.md` is the execution prompt for the direction
+that was chosen — **Option C, Depth Stack** — written against the real app's
+files. `lib/variant_c.dart` is its reference implementation.

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:web/web.dart' as web;
+﻿import 'package:flutter/material.dart';
 
 import 'theme.dart';
+import 'url_sync.dart';
 import 'variant_a.dart';
 import 'variant_b.dart';
 import 'variant_c.dart';
@@ -122,8 +122,7 @@ class _ProtoShellState extends State<ProtoShell> {
   void _select(int index) {
     final global = _group == 0 ? index : _landingLabels.length + index;
     setState(() => _variant = global);
-    final url = Uri.base.replace(queryParameters: {'v': '$global'});
-    web.window.history.replaceState(null, '', url.toString());
+    syncUrlQuery({'v': '$global'});
   }
 
   void _setGroup(int group) {
@@ -131,8 +130,7 @@ class _ProtoShellState extends State<ProtoShell> {
       _group = group;
       _variant = group == 0 ? 0 : _landingLabels.length;
     });
-    final url = Uri.base.replace(queryParameters: {'v': '$_variant'});
-    web.window.history.replaceState(null, '', url.toString());
+    syncUrlQuery({'v': '$_variant'});
   }
 
   @override
@@ -236,9 +234,15 @@ class _Switcher extends StatelessWidget {
       child: Row(
         children: [
           if (!isPhone) ...[
-            Text(
-              title,
-              style: theme.textTheme.labelSmall?.copyWith(color: p.mutedText),
+            // Flexible, so the title shrinks instead of overflowing the row on
+            // a narrow desktop window.
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(color: p.mutedText),
+              ),
             ),
             const SizedBox(width: 20),
           ],

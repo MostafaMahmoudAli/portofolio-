@@ -18,7 +18,7 @@ class VariantA extends StatefulWidget {
   State<VariantA> createState() => _VariantAState();
 }
 
-class _VariantAState extends State<VariantA> with SingleTickerProviderStateMixin {
+class _VariantAState extends State<VariantA> with TickerProviderStateMixin {
   /// Which tile currently holds focus, or null when none does.
   int? _focused;
 
