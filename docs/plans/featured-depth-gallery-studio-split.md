@@ -185,7 +185,7 @@ currently reports **39 of 54** referenced files ready; `profile.jpg` is missing
 too). Their plate and their device stage must render a **designed fallback**, never
 a broken image: a soft mint gradient field with the project title set large, and the
 project initials ghosted behind it. The prototype calls this `TypeTile`
-(`prototype_featured/lib/widgets.dart:224-389`) — port that treatment.
+(`prototype_featured/lib/widgets.dart:224-289`) — port that treatment.
 
 ### 4. Landing section — Depth Gallery
 
@@ -256,7 +256,7 @@ no parallax.
   one-shot fade, not a continuous parallax, so it cannot drive the parallax above.
   For the parallax, read the scroll offset and each band's `RenderBox` position —
   the prototype uses `viewportProgress()` in
-  `prototype_featured/lib/widgets.dart:442-453`. Port that helper into
+  `prototype_featured/lib/widgets.dart:442-449`. Port that helper into
   `lib/presentation/widgets/` as a private utility inside the section, and drive it
   from a `NotificationListener<ScrollMetricsNotification>` or a `ScrollController`
   listener registered by the section.

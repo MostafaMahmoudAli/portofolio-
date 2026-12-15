@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:web/web.dart' as web;
 
 import 'theme.dart';
+import 'url_sync.dart';
 import 'variant_a.dart';
 import 'variant_b.dart';
 import 'variant_c.dart';
@@ -123,7 +123,7 @@ class _ProtoShellState extends State<ProtoShell> {
     final global = _group == 0 ? index : _landingLabels.length + index;
     setState(() => _variant = global);
     final url = Uri.base.replace(queryParameters: {'v': '$global'});
-    web.window.history.replaceState(null, '', url.toString());
+    syncUrl(url.toString());
   }
 
   void _setGroup(int group) {
@@ -132,7 +132,7 @@ class _ProtoShellState extends State<ProtoShell> {
       _variant = group == 0 ? 0 : _landingLabels.length;
     });
     final url = Uri.base.replace(queryParameters: {'v': '$_variant'});
-    web.window.history.replaceState(null, '', url.toString());
+    syncUrl(url.toString());
   }
 
   @override
@@ -236,9 +236,12 @@ class _Switcher extends StatelessWidget {
       child: Row(
         children: [
           if (!isPhone) ...[
-            Text(
-              title,
-              style: theme.textTheme.labelSmall?.copyWith(color: p.mutedText),
+            Flexible(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(color: p.mutedText),
+              ),
             ),
             const SizedBox(width: 20),
           ],

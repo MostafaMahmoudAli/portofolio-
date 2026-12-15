@@ -18,7 +18,7 @@ class VariantC extends StatefulWidget {
   State<VariantC> createState() => _VariantCState();
 }
 
-class _VariantCState extends State<VariantC> with SingleTickerProviderStateMixin {
+class _VariantCState extends State<VariantC> with TickerProviderStateMixin {
   int _index = 0;
 
   late final AnimationController _transition = AnimationController(
