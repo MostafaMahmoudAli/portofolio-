@@ -59,14 +59,18 @@ void main() {
   });
   setUp(() => VideoPlayerPlatform.instance = FakeVideoPlatform());
 
-  for (final width in [375.0, 800.0, 1440.0]) {
+  for (final (width, language) in [
+    for (final width in [375.0, 800.0, 1440.0])
+      for (final language in ['en', 'ar']) (width, language),
+  ]) {
     testWidgets(
-      'the stack shows every featured project without overflow at $width px',
+      'the stack shows every featured project without overflow at $width px, $language',
       (tester) async {
         await helpers.pumpPage(
           tester,
           location: '/',
           width: width,
+          language: language,
           reducedMotion: true,
         );
         await showStage(tester);

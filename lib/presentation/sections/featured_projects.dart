@@ -76,22 +76,22 @@ class _StageGeometry {
 
   factory _StageGeometry.of(ScreenSize screen) => switch (screen) {
     ScreenSize.phone => const _StageGeometry(
-      stageHeight: 425,
-      cardWidth: 245,
-      cardHeight: 361,
-      spreadStep: 105,
+      stageHeight: 364,
+      cardWidth: 200,
+      cardHeight: 300,
+      spreadStep: 86,
     ),
     ScreenSize.tablet => const _StageGeometry(
-      stageHeight: 505,
-      cardWidth: 345,
-      cardHeight: 441,
-      spreadStep: 155,
+      stageHeight: 420,
+      cardWidth: 280,
+      cardHeight: 356,
+      spreadStep: 125,
     ),
     ScreenSize.desktop => const _StageGeometry(
-      stageHeight: 545,
-      cardWidth: 425,
-      cardHeight: 481,
-      spreadStep: 185,
+      stageHeight: 450,
+      cardWidth: 340,
+      cardHeight: 386,
+      spreadStep: 148,
     ),
   };
 
@@ -738,7 +738,7 @@ class _DepthCardState extends State<_DepthCard> {
 
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           title,
@@ -746,7 +746,7 @@ class _DepthCardState extends State<_DepthCard> {
           // the text block inside the card.
           maxLines: 4,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             height: 1.15,
             color: palette.text,
           ),
@@ -763,9 +763,15 @@ class _DepthCardState extends State<_DepthCard> {
           spacing: 6,
           runSpacing: 6,
           children: [
-            // One chip fits per row on the phone, so three keep the block
-            // inside the card; the wider cards show four.
-            for (final tech in project.tech.take(widget.width < 300 ? 3 : 4))
+            // One chip fits per row on the phone, so two keep most of the
+            // capture in sight; the wider cards have room for more.
+            for (final tech in project.tech.take(switch (ScreenSize.of(
+              context,
+            )) {
+              ScreenSize.phone => 2,
+              ScreenSize.tablet => 3,
+              ScreenSize.desktop => 4,
+            }))
               TechChip(label: tech),
           ],
         ),
@@ -822,23 +828,41 @@ class _DepthCardState extends State<_DepthCard> {
                       fit: StackFit.expand,
                       children: [
                         capture,
-                        // The scrim keeps the normal text colours legible on
-                        // top of any capture.
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: dark
-                                  ? const [Color(0x000B0F0E), Color(0xD90B0F0E)]
-                                  : const [Color(0x00FFFFFF), Color(0xE6FFFFFF)],
-                              stops: const [0.3, 1],
+                        // The scrim belongs to the text block, not to the card
+                        // height: it is at full strength before the title
+                        // starts, so any capture stays 4.5:1 under the text.
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: dark
+                                    ? const [
+                                        Color(0x000B0F0E),
+                                        Color(0xE60B0F0E),
+                                      ]
+                                    : const [
+                                        Color(0x00FFFFFF),
+                                        Color(0xE6FFFFFF),
+                                      ],
+                                stops: const [0, 0.22],
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                16,
+                                48,
+                                16,
+                                16,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: text,
+                              ),
                             ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.all(22),
-                          child: text,
                         ),
                       ],
                     ),
