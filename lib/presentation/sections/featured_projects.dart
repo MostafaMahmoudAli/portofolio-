@@ -76,22 +76,22 @@ class _StageGeometry {
 
   factory _StageGeometry.of(ScreenSize screen) => switch (screen) {
     ScreenSize.phone => const _StageGeometry(
-      stageHeight: 470,
-      cardWidth: 270,
-      cardHeight: 406,
-      spreadStep: 115,
+      stageHeight: 425,
+      cardWidth: 245,
+      cardHeight: 361,
+      spreadStep: 105,
     ),
     ScreenSize.tablet => const _StageGeometry(
-      stageHeight: 560,
-      cardWidth: 380,
-      cardHeight: 496,
-      spreadStep: 170,
+      stageHeight: 505,
+      cardWidth: 345,
+      cardHeight: 441,
+      spreadStep: 155,
     ),
     ScreenSize.desktop => const _StageGeometry(
-      stageHeight: 600,
-      cardWidth: 470,
-      cardHeight: 536,
-      spreadStep: 205,
+      stageHeight: 545,
+      cardWidth: 425,
+      cardHeight: 481,
+      spreadStep: 185,
     ),
   };
 
@@ -742,6 +742,10 @@ class _DepthCardState extends State<_DepthCard> {
       children: [
         Text(
           title,
+          // A long Arabic title needs four lines on the phone; the cap keeps
+          // the text block inside the card.
+          maxLines: 4,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.headlineSmall?.copyWith(
             height: 1.15,
             color: palette.text,
@@ -759,7 +763,10 @@ class _DepthCardState extends State<_DepthCard> {
           spacing: 6,
           runSpacing: 6,
           children: [
-            for (final tech in project.tech.take(4)) TechChip(label: tech),
+            // One chip fits per row on the phone, so three keep the block
+            // inside the card; the wider cards show four.
+            for (final tech in project.tech.take(widget.width < 300 ? 3 : 4))
+              TechChip(label: tech),
           ],
         ),
       ],
