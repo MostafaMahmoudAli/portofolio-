@@ -76,22 +76,22 @@ class _StageGeometry {
 
   factory _StageGeometry.of(ScreenSize screen) => switch (screen) {
     ScreenSize.phone => const _StageGeometry(
-      stageHeight: 520,
-      cardWidth: 300,
-      cardHeight: 456,
-      spreadStep: 130,
+      stageHeight: 470,
+      cardWidth: 270,
+      cardHeight: 406,
+      spreadStep: 115,
     ),
     ScreenSize.tablet => const _StageGeometry(
-      stageHeight: 620,
-      cardWidth: 420,
-      cardHeight: 556,
-      spreadStep: 190,
+      stageHeight: 560,
+      cardWidth: 380,
+      cardHeight: 496,
+      spreadStep: 170,
     ),
     ScreenSize.desktop => const _StageGeometry(
-      stageHeight: 660,
-      cardWidth: 520,
-      cardHeight: 596,
-      spreadStep: 230,
+      stageHeight: 600,
+      cardWidth: 470,
+      cardHeight: 536,
+      spreadStep: 205,
     ),
   };
 
