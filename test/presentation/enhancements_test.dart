@@ -6,10 +6,8 @@ import 'package:portfolio/core/utils/download_file_stub.dart' as downloads;
 import 'package:portfolio/l10n/app_localizations.dart';
 import 'package:portfolio/presentation/pages/home_page.dart';
 import 'package:portfolio/presentation/sections/hero_section.dart';
-import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
 import 'package:portfolio/presentation/widgets/nav_menu_sheet.dart';
-import 'package:portfolio/presentation/widgets/phone_frame.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -80,9 +78,7 @@ Future<void> main() async {
       });
     }
 
-    testWidgets('first featured card fits 520 px at 1440x900 in $language', (
-      tester,
-    ) async {
+    testWidgets('the featured card fits 1440x900 in $language', (tester) async {
       await helpers.pumpPage(
         tester,
         location: '/',
@@ -90,13 +86,24 @@ Future<void> main() async {
         language: language,
         reducedMotion: true,
       );
-      final frame = find.byType(PhoneFrame, skipOffstage: false).first;
-      await tester.ensureVisible(frame);
+      // Scroll the depth stack into view.
+      final stage = find.byKey(const ValueKey('featured-stage'));
+      for (var i = 0; i < 40 && stage.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+        await tester.pump();
+      }
       await helpers.frames(tester);
-      final card = find
-          .ancestor(of: frame, matching: find.byType(GlassCard))
-          .first;
-      expect(tester.getSize(card).height, lessThanOrEqualTo(520));
+      expect(stage, findsOneWidget);
+
+      // The focused card is the one that faces the viewer.
+      final card = find.byKey(const ValueKey('featured-card-egypt-abroad'));
+      expect(card, findsOneWidget);
+      expect(tester.getSize(card).width, closeTo(520, 0.1));
+      expect(tester.getSize(card).height, closeTo(596, 0.1));
+
+      // The whole stage fits the viewport height.
+      expect(tester.getSize(stage).height, lessThanOrEqualTo(900));
+      expect(tester.getSize(stage).width, lessThanOrEqualTo(1440));
       expect(tester.takeException(), isNull);
       await helpers.unmount(tester);
     });

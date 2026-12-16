@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portfolio/core/data/content_repository.dart';
-import 'package:portfolio/presentation/sections/featured_projects.dart';
-import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/landscape_project_frame.dart';
 import 'package:portfolio/presentation/widgets/phone_frame.dart';
 import 'package:portfolio/presentation/widgets/lazy_project_cover.dart';
@@ -25,30 +23,37 @@ Future<void> main() async {
   });
 
   for (final width in [375.0, 800.0, 1440.0]) {
-    testWidgets('last bento tile fills its row at $width', (tester) async {
+    testWidgets('the depth stack centres the active card at $width', (
+      tester,
+    ) async {
       await helpers.pumpPage(
         tester,
         location: '/',
         width: width,
         reducedMotion: true,
       );
-      // The tile can show its title twice, which scrollUntilVisible rejects.
-      final title = find.descendant(
-        of: find.byType(FeaturedProjectsSection),
-        matching: find.text('Daily Tasks'),
-      );
-      for (var i = 0; i < 40 && title.evaluate().isEmpty; i++) {
+      // Scroll the stage into view.
+      final stage = find.byKey(const ValueKey('featured-stage'));
+      for (var i = 0; i < 40 && stage.evaluate().isEmpty; i++) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
         await tester.pump();
       }
       await helpers.frames(tester);
-      final card = find
-          .ancestor(of: title.first, matching: find.byType(GlassCard))
-          .first;
-      expect(
-        tester.getSize(card).width,
-        closeTo(width > 1248 ? 1200 : width - 48, 0.1),
-      );
+      expect(stage, findsOneWidget);
+
+      // The counter reads 01 / 06.
+      expect(find.text('01 / 06'), findsOneWidget);
+
+      // The focused card sits in the centre of the stage.
+      final stageRect = tester.getRect(stage);
+      final active = find.byKey(const ValueKey('featured-card-egypt-abroad'));
+      expect(active, findsOneWidget);
+      expect(tester.getRect(active).center.dx, closeTo(stageRect.center.dx, 1));
+
+      // The stage fits the viewport.
+      expect(stageRect.width, lessThanOrEqualTo(width));
+      expect(stageRect.left, greaterThanOrEqualTo(0));
+      expect(stageRect.right, lessThanOrEqualTo(width));
       expect(tester.takeException(), isNull);
       await helpers.unmount(tester);
     });

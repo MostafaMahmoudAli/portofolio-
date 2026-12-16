@@ -73,6 +73,8 @@
   "viewLive": "View live site",
   "previousProject": "Previous project",
   "nextProject": "Next project",
+  "projectPosition": "Project {current} of {total}",
+  "@projectPosition": { "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } } },
   "selectVideo": "Play video {number}",
   "@selectVideo": { "placeholders": { "number": { "type": "int" } } }
 }

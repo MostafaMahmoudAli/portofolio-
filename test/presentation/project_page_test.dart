@@ -20,7 +20,6 @@ import 'package:portfolio/presentation/pages/home_page.dart';
 import 'package:portfolio/presentation/pages/home_section.dart';
 import 'package:portfolio/presentation/pages/not_found_page.dart';
 import 'package:portfolio/presentation/pages/project_page.dart';
-import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
 import 'package:portfolio/presentation/widgets/nav_menu_sheet.dart';
 import 'package:portfolio/presentation/widgets/page_title.dart';
@@ -568,9 +567,19 @@ Future<void> main() async {
     (tester) async {
       final router = await pumpPage(tester, location: '/');
       final scroll = scrollOf(tester, HomePage);
-      for (var i = 0; i < 25 && heroFor('remix').evaluate().isEmpty; i++) {
+      // Bring the depth stack into view.
+      final stage = find.byKey(const ValueKey('featured-stage'));
+      for (var i = 0; i < 25 && stage.evaluate().isEmpty; i++) {
         scroll.jumpTo((scroll.pixels + 400).clamp(0, scroll.maxScrollExtent));
         await frames(tester, 2);
+      }
+      expect(stage, findsOneWidget);
+      await Scrollable.ensureVisible(tester.element(stage), alignment: 0.5);
+      await frames(tester, 4);
+      // Only the focused card carries a Hero, so remix has to come forward.
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.byKey(const ValueKey('featured-next-focus')));
+        await frames(tester, 16);
       }
       expect(heroFor('remix'), findsOneWidget);
       await tester.ensureVisible(heroFor('remix'));
@@ -580,7 +589,10 @@ Future<void> main() async {
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       expect(
-        find.ancestor(of: heroFor('remix'), matching: find.byType(GlassCard)),
+        find.ancestor(
+          of: heroFor('remix'),
+          matching: find.byKey(const ValueKey('featured-card-remix')),
+        ),
         findsOneWidget,
       );
       expect(

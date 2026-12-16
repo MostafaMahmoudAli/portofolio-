@@ -5,14 +5,13 @@ import 'package:portfolio/core/data/content.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
-import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
-import 'package:portfolio/presentation/widgets/phone_frame.dart';
 import 'package:portfolio/presentation/widgets/tech_chip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'project_page_test.dart' as helpers;
 import 'project_video_player_test.dart' show FakeVideoPlatform;
 
 late Content content;
@@ -88,34 +87,36 @@ Future<void> main() async {
 
   for (final arabic in [false, true]) {
     testWidgets(
-      'the featured projects are a bento grid${arabic ? ', mirrored in Arabic' : ''}',
+      'the featured projects fan out${arabic ? ', mirrored in Arabic' : ''}',
       (tester) async {
         await pumpApp(tester, arabic: arabic);
-        await tester.ensureVisible(
-          find.byType(PhoneFrame, skipOffstage: false).first,
-        );
+        // Scroll the depth stack into view.
+        final stage = find.byKey(const ValueKey('featured-stage'));
+        for (var i = 0; i < 40 && stage.evaluate().isEmpty; i++) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+          await pumpFrames(tester, 2);
+        }
+        await tester.ensureVisible(stage);
         await pumpFrames(tester);
+        expect(stage, findsOneWidget);
 
-        final frames = find.byType(PhoneFrame, skipOffstage: false);
-        expect(frames.evaluate().length, greaterThanOrEqualTo(5));
-
-        // The first tile is full width; the four small tiles share two columns.
-        Finder cardOf(int index) => find
-            .ancestor(of: frames.at(index), matching: find.byType(GlassCard))
-            .first;
-        expect(
-          tester.getSize(cardOf(0)).width,
-          greaterThan(tester.getSize(cardOf(1)).width),
+        final first = find.byKey(
+          const ValueKey('featured-card-egypt-abroad'),
         );
+        final second = find.byKey(
+          const ValueKey('featured-card-egypt-consulate-apps'),
+        );
+        expect(first, findsOneWidget);
+        expect(second, findsOneWidget);
 
-        final top1 = tester.getTopLeft(frames.at(1));
-        final top2 = tester.getTopLeft(frames.at(2));
-        final top3 = tester.getTopLeft(frames.at(3));
-        // Tiles two and three share the first row, tile four starts the next.
-        expect(top1.dy, closeTo(top2.dy, 1));
-        expect(top3.dy, greaterThan(top1.dy));
-        // And they sit in two columns.
-        expect((top1.dx - top2.dx).abs(), greaterThan(100));
+        // The second project sits on the reading-direction side of the first.
+        final firstX = tester.getRect(first).center.dx;
+        final secondX = tester.getRect(second).center.dx;
+        if (arabic) {
+          expect(secondX, lessThan(firstX));
+        } else {
+          expect(secondX, greaterThan(firstX));
+        }
         await unmount(tester);
       },
     );
@@ -139,15 +140,26 @@ Future<void> main() async {
   });
 
   testWidgets('store links are grouped under their label', (tester) async {
-    await pumpApp(tester);
-    await tester.ensureVisible(find.text('Kuwait', skipOffstage: false));
+    // The landing page is a poster still only, so the store links live on
+    // the project page now.
+    await helpers.pumpPage(
+      tester,
+      location: '/projects/egypt-consulate-apps',
+      width: 1440,
+      data: content,
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('store-city-Kuwait')),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pumpFrames(tester);
-    // The consulate project is now a small tile: one city pair, all on its page.
-    for (final city in ['Kuwait']) {
+    // Every city keeps its own pair of badges under its label.
+    for (final city in ['Kuwait', 'Riyadh', 'Jeddah', 'Milan']) {
       expect(find.text(city), findsOneWidget);
     }
-    expect(find.text('Google Play'), findsAtLeast(2));
-    expect(find.text('App Store'), findsAtLeast(2));
+    expect(find.text('Google Play'), findsAtLeast(4));
+    expect(find.text('App Store'), findsAtLeast(4));
     await unmount(tester);
   });
 

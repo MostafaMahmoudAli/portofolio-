@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// **'Next project'**
   String get nextProject;
 
+  /// No description provided for @projectPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Project {current} of {total}'**
+  String projectPosition(int current, int total);
+
   /// No description provided for @selectVideo.
   ///
   /// In en, this message translates to:

@@ -110,7 +110,7 @@ Future<void> main() async {
     });
   }
 
-  testWidgets('home platform choice travels to the matching page Hero', (
+  testWidgets('the landing page has no showcase and the platform travels in the URL', (
     tester,
   ) async {
     final project = helpers.testProject(2);
@@ -119,26 +119,14 @@ Future<void> main() async {
       location: '/',
       data: Content(profile: helpers.content.profile, projects: [project]),
     );
-    final frame = find.byType(ProjectMediaFrame, skipOffstage: false).first;
-    await tester.ensureVisible(frame);
-    await helpers.frames(tester);
-    final picker = find.byType(VideoPlatformPicker).first;
-    await Scrollable.ensureVisible(tester.element(picker), alignment: 0.5);
-    await helpers.frames(tester);
-    await tester.tap(
-      find.descendant(of: picker, matching: find.text('Android')),
-    );
-    await helpers.frames(tester);
+    // The landing page is a poster still only: no media frame, no platform
+    // picker, so no walkthrough video is requested there.
+    expect(find.byType(ProjectMediaFrame, skipOffstage: false), findsNothing);
+    expect(find.byType(VideoPlatformPicker, skipOffstage: false), findsNothing);
+
+    // The chosen platform still reaches the matching page Hero.
     final slug = project.slug;
-    final homeFrame = tester.widget<ProjectMediaFrame>(
-      find.byType(ProjectMediaFrame).first,
-    );
-    expect(homeFrame.platform, VideoPlatform.android);
-    // The details action carries the selected platform through the URL.
-    final details = find.text('Details').first;
-    await Scrollable.ensureVisible(tester.element(details), alignment: 0.5);
-    await helpers.frames(tester);
-    await tester.tap(details);
+    router.go('/projects/$slug?platform=android');
     await helpers.frames(tester, 16);
     expect(
       router.routeInformationProvider.value.uri.queryParameters['platform'],

@@ -89,7 +89,9 @@ Future<void> main() async {
       });
     }
 
-    for (final location in ['/', '/projects/egypt-consulate-apps']) {
+    // The landing page is a poster still only, so the store badges live on
+    // the project page.
+    for (final location in ['/projects/egypt-consulate-apps']) {
       testWidgets(
         'city labels and badge pairs share each phone row on $location in $language',
         (tester) async {
