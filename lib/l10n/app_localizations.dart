@@ -517,6 +517,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play video {number}'**
   String selectVideo(int number);
+
+  /// No description provided for @featuredProjectsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected work, presented like plates in a gallery.'**
+  String get featuredProjectsIntro;
+
+  /// No description provided for @atAGlance.
+  ///
+  /// In en, this message translates to:
+  /// **'At a glance'**
+  String get atAGlance;
+
+  /// No description provided for @whatIOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'What I owned'**
+  String get whatIOwned;
+
+  /// No description provided for @technicalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical notes'**
+  String get technicalNotes;
+
+  /// No description provided for @walkthrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Walkthrough'**
+  String get walkthrough;
+
+  /// No description provided for @relatedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Related work'**
+  String get relatedWork;
+
+  /// No description provided for @showScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show screen {number}'**
+  String showScreen(int number);
+
+  /// No description provided for @expandNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand technical notes'**
+  String get expandNotes;
+
+  /// No description provided for @collapseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse technical notes'**
+  String get collapseNotes;
+
+  /// No description provided for @bufferingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Buffering video'**
+  String get bufferingVideo;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video unavailable'**
+  String get videoUnavailable;
 }
 
 class _AppLocalizationsDelegate

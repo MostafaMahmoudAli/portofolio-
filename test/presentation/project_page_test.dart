@@ -20,15 +20,17 @@ import 'package:portfolio/presentation/pages/home_page.dart';
 import 'package:portfolio/presentation/pages/home_section.dart';
 import 'package:portfolio/presentation/pages/not_found_page.dart';
 import 'package:portfolio/presentation/pages/project_page.dart';
-import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
 import 'package:portfolio/presentation/widgets/nav_menu_sheet.dart';
 import 'package:portfolio/presentation/widgets/page_title.dart';
-import 'package:portfolio/presentation/widgets/project_media_frame.dart';
+import 'package:portfolio/presentation/widgets/phone_frame.dart';
+import 'package:portfolio/presentation/widgets/device_capture.dart';
 import 'package:portfolio/presentation/widgets/project_placeholder.dart';
 import 'package:portfolio/presentation/widgets/project_poster.dart';
-import 'package:portfolio/presentation/widgets/landscape_project_frame.dart';
-import 'package:portfolio/presentation/widgets/project_platform_gallery.dart';
+import 'package:portfolio/presentation/widgets/project_facts_strip.dart';
+import 'package:portfolio/presentation/widgets/project_notes_accordion.dart';
+import 'package:portfolio/presentation/widgets/project_stat_row.dart';
+import 'package:portfolio/presentation/widgets/project_walkthrough.dart';
 import 'package:portfolio/presentation/widgets/video_platform_picker.dart';
 import 'package:portfolio/presentation/widgets/project_video_player.dart';
 import 'package:portfolio/presentation/sections/experience_section.dart';
@@ -100,17 +102,43 @@ Future<void> unmount(WidgetTester tester) async {
   VideoControllerManager.instance.disposeAll();
 }
 
-ScrollPosition scrollOf(WidgetTester tester, Type page) => tester
-    .state<ScrollableState>(
-      find
-          .descendant(of: find.byType(page), matching: find.byType(Scrollable))
-          .first,
-    )
-    .position;
+/// The page's own vertical scroll.
+///
+/// The detail page also holds the stage's horizontal rail, so the first
+/// scrollable in the tree is not always the page's.
+ScrollPosition scrollOf(WidgetTester tester, Type page) {
+  final scrollables = find.descendant(
+    of: find.byType(page),
+    matching: find.byType(Scrollable),
+  );
+  for (final element in scrollables.evaluate()) {
+    final state = (element as StatefulElement).state as ScrollableState;
+    if (state.position.axis == Axis.vertical) return state.position;
+  }
+  return tester
+      .state<ScrollableState>(
+        find
+            .descendant(of: find.byType(page), matching: find.byType(Scrollable))
+            .first,
+      )
+      .position;
+}
 
 Finder heroFor(String slug) => find.byWidgetPredicate(
   (widget) => widget is Hero && widget.tag == 'project-$slug',
 );
+
+/// The URL an [Image] points at, whether it is a plain network image or one
+/// wrapped in a resize for the size it is drawn at.
+String? imageUrlOf(Image image) {
+  final provider = image.image;
+  if (provider is NetworkImage) return provider.url;
+  if (provider is ResizeImage) {
+    final child = provider.imageProvider;
+    if (child is NetworkImage) return child.url;
+  }
+  return null;
+}
 
 Future<void> bottom(WidgetTester tester) async {
   final scroll = scrollOf(tester, ProjectPage);
@@ -181,26 +209,37 @@ Future<void> main() async {
         language: language,
         width: 390,
       );
-      final extraFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is ProjectMediaFrame &&
-            widget.video.src == 'media/egypt-consulate-apps/milan-android.mp4',
+      final milan = find.byKey(
+        const ValueKey('walkthrough-media/egypt-consulate-apps/milan-android.mp4'),
+      );
+      // Only the device stage carries the project's Hero. The stage is at the
+      // top of the page, so this is checked before the walkthrough is scrolled
+      // into view.
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Hero &&
+              widget.tag == 'project-egypt-consulate-apps',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
       );
       final scroll = scrollOf(tester, ProjectPage);
-      for (var i = 0; i < 20 && extraFinder.evaluate().isEmpty; i++) {
+      for (var i = 0; i < 20 && milan.evaluate().isEmpty; i++) {
         scroll.jumpTo((scroll.pixels + 400).clamp(0, scroll.maxScrollExtent));
         await frames(tester, 2);
       }
-      await Scrollable.ensureVisible(
-        tester.element(extraFinder),
-        alignment: 0.5,
-      );
+      await Scrollable.ensureVisible(tester.element(milan), alignment: 0.5);
       await frames(tester);
-      final extra = tester.widget<ProjectMediaFrame>(extraFinder);
-      expect(extra.platform, VideoPlatform.android);
-      expect(extra.hero, isFalse);
+      // The Milan recording is still the Android one, and it is a second
+      // walkthrough panel rather than a second framed capture.
+      expect(milan, findsOneWidget);
       expect(
-        find.descendant(of: extraFinder, matching: find.byType(Hero)),
+        find.descendant(of: milan, matching: find.byType(ProjectVideoPlayer)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: milan, matching: find.byType(Hero)),
         findsNothing,
       );
       expect(tester.takeException(), isNull);
@@ -218,8 +257,8 @@ Future<void> main() async {
     expect(router.canPop(), isTrue);
     final title = tester.widget<PageTitle>(
       find
-          .ancestor(
-            of: find.byType(ProjectPlatformGallery),
+          .descendant(
+            of: find.byType(ProjectPage),
             matching: find.byType(PageTitle),
           )
           .first,
@@ -253,6 +292,28 @@ Future<void> main() async {
       await unmount(tester);
     },
   );
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('featured counter keeps "one of six" in $language', (tester) async {
+      await pumpPage(
+        tester,
+        location: '/projects/egypt-abroad',
+        language: language,
+      );
+      final counter = find.byKey(const ValueKey('featured-counter'));
+      expect(counter, findsOneWidget);
+      // The pair keeps its own direction, so Arabic does not read it backwards.
+      expect(
+        tester.widget<Directionality>(counter).textDirection,
+        TextDirection.ltr,
+      );
+      expect(
+        find.descendant(of: counter, matching: find.text('01 / 06')),
+        findsOneWidget,
+      );
+      await unmount(tester);
+    });
+  }
 
   testWidgets('unknown slug and unknown path show NotFoundPage', (
     tester,
@@ -397,7 +458,7 @@ Future<void> main() async {
 
   for (final cover in [null, 'media/custom/alternate.jpg']) {
     testWidgets(
-      'videoless featured project uses a wide cover frame for $cover',
+      'videoless featured project shows the cover on the device stage for $cover',
       (tester) async {
         final project = testProject(0, cover: cover);
         await pumpPage(
@@ -405,74 +466,95 @@ Future<void> main() async {
           location: '/projects/${project.slug}',
           data: Content(profile: content.profile, projects: [project]),
         );
-        expect(find.byType(LandscapeProjectFrame), findsOneWidget);
-        expect(
-          tester.widget<ProjectPoster>(find.byType(ProjectPoster)).path,
-          cover,
-        );
+        // The stage shows the capture; there is no wide landscape frame and no
+        // walkthrough block for a project without a recording.
+        expect(find.byType(DeviceCapture), findsOneWidget);
+        expect(find.byType(ProjectWalkthrough), findsNothing);
+        final capture = tester.widget<DeviceCapture>(find.byType(DeviceCapture));
+        expect(capture.src, cover);
+        expect(tester.takeException(), isNull);
         await unmount(tester);
       },
     );
   }
 
-  testWidgets(
-    'poster and player share viewport bounds and neutral placeholder',
-    (tester) async {
-      platform.failCreate = true;
-      final project = testProject(1);
-      await pumpPage(
-        tester,
-        location: '/projects/${project.slug}',
-        data: Content(profile: content.profile, projects: [project]),
+  testWidgets('the walkthrough letterboxes the capture and stays neutral', (
+    tester,
+  ) async {
+    final project = testProject(1);
+    await pumpPage(
+      tester,
+      location: '/projects/${project.slug}',
+      data: Content(profile: content.profile, projects: [project]),
+    );
+    await tester.ensureVisible(find.byType(ProjectVideoPlayer));
+    await frames(tester);
+    final player = find.byType(ProjectVideoPlayer);
+    // The portrait capture is letterboxed on a dark field, never cropped to
+    // fill the 16:10 panel.
+    final poster = tester.widget<Image>(
+      find.descendant(of: player, matching: find.byType(Image)).first,
+    );
+    expect(poster.fit, BoxFit.contain);
+    // The neutral placeholder keeps its treatment: an accentInk wash at 8%
+    // with a 30% border, never a project accent.
+    final placeholders = tester.widgetList<ProjectPlaceholder>(
+      find.descendant(of: player, matching: find.byType(ProjectPlaceholder)),
+    );
+    expect(placeholders, isNotEmpty);
+    for (final element
+        in find
+            .descendant(of: player, matching: find.byType(ProjectPlaceholder))
+            .evaluate()) {
+      final decoration =
+          tester
+                  .widget<Container>(
+                    find
+                        .descendant(
+                          of: find.byWidget(element.widget),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+      expect(
+        decoration.color,
+        Color.alphaBlend(
+          AppPalette.light.accentInk.withValues(alpha: 0.08),
+          AppPalette.light.background,
+        ),
       );
-      await tester.ensureVisible(find.byType(ProjectPlatformGallery));
-      await frames(tester);
-      final media = find.byType(ProjectMediaFrame);
-      final poster = find.descendant(
-        of: media,
-        matching: find.byType(ProjectPoster),
+      expect(
+        (decoration.border! as Border).top.color,
+        AppPalette.light.accentInk.withValues(alpha: 0.30),
       );
-      final player = find.descendant(
-        of: media,
-        matching: find.byType(ProjectVideoPlayer),
-      );
-      expect(tester.getRect(poster), tester.getRect(player));
-      final placeholders = tester.widgetList<ProjectPlaceholder>(
-        find.descendant(of: media, matching: find.byType(ProjectPlaceholder)),
-      );
-      expect(placeholders.length, 2);
-      for (final element
-          in find
-              .descendant(of: media, matching: find.byType(ProjectPlaceholder))
-              .evaluate()) {
-        final decoration =
-            tester
-                    .widget<Container>(
-                      find
-                          .descendant(
-                            of: find.byWidget(element.widget),
-                            matching: find.byType(Container),
-                          )
-                          .first,
-                    )
-                    .decoration!
-                as BoxDecoration;
-        expect(
-          decoration.color,
-          Color.alphaBlend(
-            AppPalette.light.accentInk.withValues(alpha: 0.08),
-            AppPalette.light.background,
-          ),
-        );
-        expect(
-          (decoration.border! as Border).top.color,
-          AppPalette.light.accentInk.withValues(alpha: 0.30),
-        );
-      }
-      expect(tester.takeException(), isNull);
-      await unmount(tester);
-    },
-  );
+    }
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('a failed video shows the designed error card', (tester) async {
+    platform.failCreate = true;
+    final project = testProject(1);
+    await pumpPage(
+      tester,
+      location: '/projects/${project.slug}',
+      data: Content(profile: content.profile, projects: [project]),
+    );
+    await tester.ensureVisible(find.byType(ProjectVideoPlayer));
+    await frames(tester, 16);
+    expect(find.byIcon(Icons.videocam_off_outlined), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ProjectVideoPlayer),
+        matching: find.byType(ProjectPlaceholder),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
 
   testWidgets('Back falls back to home when no page is underneath', (
     tester,
@@ -564,7 +646,7 @@ Future<void> main() async {
   });
 
   testWidgets(
-    'card and gallery share a static Hero; flight creates no controller',
+    'the landing plate and the device stage share a static Hero; flight creates no controller',
     (tester) async {
       final router = await pumpPage(tester, location: '/');
       final scroll = scrollOf(tester, HomePage);
@@ -579,8 +661,12 @@ Future<void> main() async {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
+      // The plate belongs to the gallery band, not to a card.
       expect(
-        find.ancestor(of: heroFor('remix'), matching: find.byType(GlassCard)),
+        find.ancestor(
+          of: heroFor('remix'),
+          matching: find.byKey(const ValueKey('gallery-band-remix')),
+        ),
         findsOneWidget,
       );
       expect(
@@ -608,13 +694,13 @@ Future<void> main() async {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
-      expect(platform.live.length, lessThanOrEqualTo(2));
+      expect(platform.live.length, lessThanOrEqualTo(4));
       await frames(tester);
       expect(heroFor('remix'), findsOneWidget);
       expect(
-        find.ancestor(
+        find.descendant(
           of: heroFor('remix'),
-          matching: find.byType(ProjectPlatformGallery),
+          matching: find.byType(PhoneFrame),
         ),
         findsOneWidget,
       );
@@ -647,7 +733,7 @@ Future<void> main() async {
 
   for (final width in [375.0, 768.0, 1440.0]) {
     for (final count in [1, 2]) {
-      testWidgets('gallery with $count videos at $width px', (tester) async {
+      testWidgets('walkthrough with $count videos at $width px', (tester) async {
         final project = testProject(count);
         await pumpPage(
           tester,
@@ -655,24 +741,22 @@ Future<void> main() async {
           width: width,
           data: Content(profile: content.profile, projects: [project]),
         );
-        await tester.ensureVisible(find.byType(ProjectPlatformGallery));
+        await tester.ensureVisible(find.byType(ProjectWalkthrough));
         await frames(tester);
-        final single = width < 600 || width > 1024;
-        final controls = find.byType(VideoPlatformPicker);
-        expect(controls, count == 2 && single ? findsOneWidget : findsNothing);
+        final picker = find.byType(VideoPlatformPicker);
+        expect(picker, count == 2 ? findsOneWidget : findsNothing);
         expect(find.text('Caption 0'), findsOneWidget);
         if (count == 2) {
-          if (single) {
-            await tester.ensureVisible(controls);
-            await frames(tester);
-            tester
-                .widget<VideoPlatformPicker>(controls)
-                .onChanged(VideoPlatform.android);
-          }
+          await tester.ensureVisible(picker);
+          await frames(tester);
+          tester
+              .widget<VideoPlatformPicker>(picker)
+              .onChanged(VideoPlatform.android);
           await frames(tester);
           expect(find.text('Caption 1'), findsOneWidget);
-          expect(platform.live.length, lessThanOrEqualTo(2));
+          expect(find.text('Caption 0'), findsNothing);
         }
+        expect(platform.live.length, lessThanOrEqualTo(4));
         expect(tester.takeException(), isNull);
         await unmount(tester);
       });
@@ -704,4 +788,220 @@ Future<void> main() async {
       }
     }
   }
+
+  for (final width in [375.0, 800.0, 1440.0]) {
+    testWidgets('the rail swaps the frame and keeps one selected thumb at $width', (
+      tester,
+    ) async {
+      await pumpPage(tester, location: '/projects/egypt-abroad', width: width);
+      final rail = find.byKey(const ValueKey('device-rail'));
+      expect(rail, findsOneWidget);
+      final thumbs = find.descendant(
+        of: rail,
+        matching: find.byType(AnimatedContainer),
+      );
+      // The rail is lazy and scrolls: it holds eight frames, but only the
+      // ones in view are built.
+      expect(thumbs.evaluate().length, greaterThan(0));
+      expect(thumbs.evaluate().length, lessThanOrEqualTo(8));
+      // The device shows the first frame, and the frame list never repeats a
+      // picture: the cover is byte-identical to the first screen.
+      expect(
+        tester.widget<DeviceCapture>(find.byType(DeviceCapture)).src,
+        'media/egypt-abroad/screens/01.jpg',
+      );
+      final urls = tester
+          .widgetList<Image>(
+            find.descendant(of: rail, matching: find.byType(Image)),
+          )
+          .map(imageUrlOf)
+          .whereType<String>()
+          .toList();
+      expect(urls.toSet().length, urls.length);
+      expect(urls.any((url) => url.endsWith('/cover.jpg')), isFalse);
+
+      await tester.tap(thumbs.at(2));
+      await frames(tester);
+      expect(
+        tester.widget<DeviceCapture>(find.byType(DeviceCapture)).src,
+        'media/egypt-abroad/screens/03.jpg',
+      );
+      // Only the selected thumb carries the accent border.
+      final borders = tester.widgetList<AnimatedContainer>(thumbs).toList();
+      for (var i = 0; i < borders.length; i++) {
+        final border =
+            (borders[i].decoration as BoxDecoration).border! as Border;
+        expect(border.top.width, i == 2 ? 1.6 : 1, reason: 'thumb $i');
+        expect(
+          border.top.color,
+          i == 2 ? AppPalette.light.accentInk : AppPalette.light.surfaceBorder,
+          reason: 'thumb $i',
+        );
+      }
+      // The rail scrolls inside the column: nothing overflows the page.
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('the technical notes accordion opens and closes', (tester) async {
+    await pumpPage(tester, location: '/projects/egypt-abroad');
+    final accordion = find.byType(ProjectNotesAccordion);
+    // The header must clear the nav bar, so the accordion is brought to the
+    // middle of the viewport, not to its very top.
+    await Scrollable.ensureVisible(
+      tester.element(accordion),
+      alignment: 0.5,
+    );
+    await frames(tester);
+    // The notes start folded away.
+    expect(find.text('Architecture'), findsNothing);
+    await tester.tap(
+      find.descendant(of: accordion, matching: find.byType(InkWell)).first,
+    );
+    await frames(tester, 12);
+    expect(find.text('Architecture'), findsOneWidget);
+    expect(find.text('Delivery'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: accordion, matching: find.byType(InkWell)).first,
+    );
+    await frames(tester, 12);
+    expect(find.text('Architecture'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('reduced motion opens the notes instantly', (tester) async {
+    await pumpPage(
+      tester,
+      location: '/projects/egypt-abroad',
+      reducedMotion: true,
+    );
+    final accordion = find.byType(ProjectNotesAccordion);
+    await Scrollable.ensureVisible(
+      tester.element(accordion),
+      alignment: 0.5,
+    );
+    await frames(tester);
+    await tester.tap(
+      find.descendant(of: accordion, matching: find.byType(InkWell)).first,
+    );
+    // One frame is enough: the body does not animate.
+    await tester.pump();
+    expect(find.text('Architecture'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('focus reaches the rail thumb and the accordion header', (
+    tester,
+  ) async {
+    await pumpPage(tester, location: '/projects/egypt-abroad');
+    final rail = find.byKey(const ValueKey('device-rail'));
+    final thumbFocus = tester.widget<Focus>(
+      find.descendant(of: rail, matching: find.byType(Focus)).first,
+    );
+    thumbFocus.focusNode!.requestFocus();
+    await frames(tester, 12);
+    final border =
+        (tester
+                .widget<AnimatedContainer>(
+                  find
+                      .descendant(
+                        of: rail,
+                        matching: find.byType(AnimatedContainer),
+                      )
+                      .first,
+                )
+                .decoration as BoxDecoration)
+            .border! as Border;
+    // The focused control shows the mint ring.
+    expect(border.top.color, AppPalette.light.accentInk);
+
+    final accordion = find.byType(ProjectNotesAccordion);
+    await Scrollable.ensureVisible(
+      tester.element(accordion),
+      alignment: 0.5,
+    );
+    await frames(tester);
+    final headerFocus = tester.widget<Focus>(
+      find.descendant(of: accordion, matching: find.byType(Focus)).first,
+    );
+    headerFocus.focusNode!.requestFocus();
+    await frames(tester, 12);
+    final decoration = tester.widget<DecoratedBox>(
+      find
+          .descendant(of: accordion, matching: find.byType(DecoratedBox))
+          .first,
+    );
+    expect(
+      ((decoration.decoration as BoxDecoration).border! as Border).top.color,
+      AppPalette.light.accentInk,
+    );
+    await unmount(tester);
+  });
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('the facts strip and the stats row read the data in $language', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        location: '/projects/egypt-abroad',
+        language: language,
+      );
+      final facts = find.byType(ProjectFactsStrip);
+      await tester.ensureVisible(facts);
+      await frames(tester);
+      expect(find.text('23'), findsOneWidget);
+      expect(find.text('57'), findsOneWidget);
+      if (language == 'en') {
+        expect(find.text('ROLE'), findsOneWidget);
+        expect(find.text('Flutter Developer'), findsOneWidget);
+        expect(find.text('MODULES'), findsOneWidget);
+      } else {
+        expect(find.text('الدور'), findsOneWidget);
+        expect(find.text('مطوّر تطبيقات فلاتر'), findsOneWidget);
+        expect(find.text('وحدة'), findsOneWidget);
+      }
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('a project without data renders no empty headings', (
+    tester,
+  ) async {
+    await pumpPage(tester, location: '/projects/rehlati-uae');
+    expect(find.byType(ProjectFactsStrip), findsNothing);
+    expect(find.byType(ProjectStatRow), findsNothing);
+    expect(find.byType(ProjectNotesAccordion), findsNothing);
+    expect(find.byType(ProjectWalkthrough), findsNothing);
+    expect(find.text('WALKTHROUGH'), findsNothing);
+    expect(find.text('TECHNICAL NOTES'), findsNothing);
+    expect(find.text('AT A GLANCE'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('store links, the platform picker and the Milan recording stay', (
+    tester,
+  ) async {
+    await pumpPage(tester, location: '/projects/egypt-consulate-apps');
+    // All eight store links are still on the page.
+    expect(find.text('Google Play'), findsNWidgets(4));
+    expect(find.text('App Store'), findsNWidgets(4));
+    expect(find.text('Kuwait'), findsOneWidget);
+
+    await pumpPage(tester, location: '/projects/alkharj-business-guide');
+    final picker = find.byType(VideoPlatformPicker);
+    await tester.ensureVisible(picker);
+    await frames(tester);
+    expect(picker, findsOneWidget);
+
+    await pumpPage(tester, location: '/projects/egypt-consulate-apps');
+    final milan = find.byKey(
+      const ValueKey('walkthrough-media/egypt-consulate-apps/milan-android.mp4'),
+    );
+    expect(milan, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
 }

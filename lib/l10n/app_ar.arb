@@ -73,5 +73,17 @@
   "previousProject": "المشروع السابق",
   "nextProject": "المشروع التالي",
   "selectVideo": "تشغيل الفيديو {number}",
-  "@selectVideo": { "placeholders": { "number": { "type": "int" } } }
+  "@selectVideo": { "placeholders": { "number": { "type": "int" } } },
+  "featuredProjectsIntro": "أعمال مختارة، معروضة كلوحات في معرض.",
+  "atAGlance": "لمحة سريعة",
+  "whatIOwned": "ما الذي أنجزته",
+  "technicalNotes": "ملاحظات تقنية",
+  "walkthrough": "جولة في التطبيق",
+  "relatedWork": "أعمال ذات صلة",
+  "showScreen": "عرض الشاشة {number}",
+  "@showScreen": { "placeholders": { "number": { "type": "int" } } },
+  "expandNotes": "توسيع الملاحظات التقنية",
+  "collapseNotes": "طي الملاحظات التقنية",
+  "bufferingVideo": "جارٍ تحميل الفيديو",
+  "videoUnavailable": "الفيديو غير متاح"
 }

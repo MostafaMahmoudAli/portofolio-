@@ -230,4 +230,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String selectVideo(int number) {
     return 'Play video $number';
   }
+
+  @override
+  String get featuredProjectsIntro =>
+      'Selected work, presented like plates in a gallery.';
+
+  @override
+  String get atAGlance => 'At a glance';
+
+  @override
+  String get whatIOwned => 'What I owned';
+
+  @override
+  String get technicalNotes => 'Technical notes';
+
+  @override
+  String get walkthrough => 'Walkthrough';
+
+  @override
+  String get relatedWork => 'Related work';
+
+  @override
+  String showScreen(int number) {
+    return 'Show screen $number';
+  }
+
+  @override
+  String get expandNotes => 'Expand technical notes';
+
+  @override
+  String get collapseNotes => 'Collapse technical notes';
+
+  @override
+  String get bufferingVideo => 'Buffering video';
+
+  @override
+  String get videoUnavailable => 'Video unavailable';
 }

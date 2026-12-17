@@ -91,15 +91,22 @@ class _ProfilePhotoState extends State<ProfilePhoto>
               padding: EdgeInsetsDirectional.all(ringWidth * 3),
               child: ClipOval(
                 child: SizedBox.expand(
-                  child: Image.network(
-                    Uri.base.resolve(widget.photo).toString(),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        _Initials(initials: _initials),
-                    loadingBuilder: (context, child, progress) =>
-                        progress == null
-                        ? child
-                        : _Initials(initials: _initials),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Image.network(
+                      Uri.base.resolve(widget.photo).toString(),
+                      fit: BoxFit.cover,
+                      // The photo is drawn in a circle of a known size, so
+                      // there is no reason to decode it at full resolution.
+                      cacheWidth: (constraints.maxWidth *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                      errorBuilder: (context, error, stackTrace) =>
+                          _Initials(initials: _initials),
+                      loadingBuilder: (context, child, progress) =>
+                          progress == null
+                          ? child
+                          : _Initials(initials: _initials),
+                    ),
                   ),
                 ),
               ),

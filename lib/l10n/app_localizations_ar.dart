@@ -230,4 +230,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String selectVideo(int number) {
     return 'تشغيل الفيديو $number';
   }
+
+  @override
+  String get featuredProjectsIntro => 'أعمال مختارة، معروضة كلوحات في معرض.';
+
+  @override
+  String get atAGlance => 'لمحة سريعة';
+
+  @override
+  String get whatIOwned => 'ما الذي أنجزته';
+
+  @override
+  String get technicalNotes => 'ملاحظات تقنية';
+
+  @override
+  String get walkthrough => 'جولة في التطبيق';
+
+  @override
+  String get relatedWork => 'أعمال ذات صلة';
+
+  @override
+  String showScreen(int number) {
+    return 'عرض الشاشة $number';
+  }
+
+  @override
+  String get expandNotes => 'توسيع الملاحظات التقنية';
+
+  @override
+  String get collapseNotes => 'طي الملاحظات التقنية';
+
+  @override
+  String get bufferingVideo => 'جارٍ تحميل الفيديو';
+
+  @override
+  String get videoUnavailable => 'الفيديو غير متاح';
 }

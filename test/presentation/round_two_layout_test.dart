@@ -89,7 +89,9 @@ Future<void> main() async {
       });
     }
 
-    for (final location in ['/', '/projects/egypt-consulate-apps']) {
+    // The landing wall lists no store badges any more: the city rows live on
+    // the project page, where the badges are.
+    for (final location in ['/projects/egypt-consulate-apps']) {
       testWidgets(
         'city labels and badge pairs share each phone row on $location in $language',
         (tester) async {
@@ -119,7 +121,7 @@ Future<void> main() async {
             );
             expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
           }
-          if (location != '/') expect(find.byType(ProjectPage), findsOneWidget);
+          expect(find.byType(ProjectPage), findsOneWidget);
           expect(tester.takeException(), isNull);
           await helpers.unmount(tester);
         },

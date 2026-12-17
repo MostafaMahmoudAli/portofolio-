@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart' show Color;
 
 import '../utils/color_hex.dart';
+import 'localized_pair.dart';
 import 'localized_text.dart';
 import 'project_link.dart';
+import 'project_note.dart';
 import 'project_screen.dart';
 import 'project_videos.dart';
 import 'require.dart';
@@ -27,6 +29,9 @@ class Project {
     this.impact,
     this.screens = const [],
     this.additionalVideos = const [],
+    this.facts = const [],
+    this.stats = const [],
+    this.notes = const [],
   });
 
   factory Project.fromJson(
@@ -77,6 +82,18 @@ class Project {
       for (final (i, link) in optionalMaps(json, 'links', where).indexed)
         ProjectLink.fromJson(link, where: '$where: links[$i]'),
     ],
+    facts: [
+      for (final (i, fact) in optionalMaps(json, 'facts', where).indexed)
+        LocalizedPair.fromJson(fact, where: '$where: facts[$i]'),
+    ],
+    stats: [
+      for (final (i, stat) in optionalMaps(json, 'stats', where).indexed)
+        LocalizedPair.fromJson(stat, where: '$where: stats[$i]'),
+    ],
+    notes: [
+      for (final (i, note) in optionalMaps(json, 'notes', where).indexed)
+        ProjectNote.fromJson(note, where: '$where: notes[$i]'),
+    ],
   );
 
   final String slug;
@@ -102,6 +119,15 @@ class Project {
   final List<ProjectVideos> additionalVideos;
   final List<ProjectScreen> screens;
   final List<ProjectLink> links;
+
+  /// Label/value rows shown in the detail page's "At a glance" strip.
+  final List<LocalizedPair> facts;
+
+  /// Short numbers shown in the detail page's stat row.
+  final List<LocalizedPair> stats;
+
+  /// The "Technical notes" entries shown on the detail page.
+  final List<ProjectNote> notes;
 
   /// The project's own tint, parsed from the hex accent in the data file.
   Color get accentColor => colorFromHex(accent);

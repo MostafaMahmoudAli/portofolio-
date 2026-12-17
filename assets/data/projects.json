@@ -31,9 +31,37 @@
         }
       ],
       "tech": ["Flutter", "Clean Architecture", "Cubit", "Dio", "SSE", "go_router", "Firebase", "Flavors"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Team", "value": "AppRock" }, "ar": { "label": "الفريق", "value": "AppRock" } },
+        { "en": { "label": "Platforms", "value": "Android · iOS" }, "ar": { "label": "المنصات", "value": "أندرويد · iOS" } },
+        { "en": { "label": "Status", "value": "Live on both stores" }, "ar": { "label": "الحالة", "value": "متاح على المتجرين" } },
+        { "en": { "label": "Period", "value": "Aug 2024 — now" }, "ar": { "label": "المدة", "value": "أغسطس 2024 — حتى الآن" } }
+      ],
+      "stats": [
+        { "en": { "value": "23", "label": "modules" }, "ar": { "value": "23", "label": "وحدة" } },
+        { "en": { "value": "57", "label": "test suites" }, "ar": { "value": "57", "label": "حزمة اختبار" } },
+        { "en": { "value": "3", "label": "build flavors" }, "ar": { "value": "3", "label": "نسخ build" } },
+        { "en": { "value": "2", "label": "languages" }, "ar": { "value": "2", "label": "لغتان" } }
+      ],
+      "notes": [
+        { "en": { "title": "Architecture", "body": "Feature-first Clean Architecture across 23 modules, wired with get_it and go_router." }, "ar": { "title": "المعمارية", "body": "معمارية نظيفة قائمة على الميزات عبر 23 وحدة، موصولة بـ get_it و go_router." } },
+        { "en": { "title": "Real-time", "body": "A custom SSE client over Dio with stream cancellation, an idle watchdog and last-event-id resumption." }, "ar": { "title": "الزمن الحقيقي", "body": "عميل SSE مخصص فوق Dio مع إلغاء البث ومؤقّت خمول واستكمال من آخر حدث عند انقطاع الاتصال." } },
+        { "en": { "title": "Security", "body": "OCR national-ID verification, root and jailbreak gating, biometric sign-in, Firebase App Check and QR device linking." }, "ar": { "title": "الأمان", "body": "التحقق من البطاقة القومية عبر OCR، ومنع الأجهزة المخترقة، والدخول بالبصمة، وFirebase App Check، وربط الأجهزة برمز QR." } },
+        { "en": { "title": "Delivery", "body": "Three build flavors, 57 test suites, signed releases promoted through GitHub Actions release gates." }, "ar": { "title": "الإصدار", "body": "ثلاث نسخ build، و57 حزمة اختبار، وإصدارات موقّعة تُرقّى عبر بوابات إصدار على GitHub Actions." } }
+      ],
       "status": { "en": "Live on both stores", "ar": "متاح على المتجرين" },
       "cover": "media/egypt-abroad/cover.jpg",
-      "screens": [{ "src": "media/egypt-abroad/screens/01.jpg" }, { "src": "media/egypt-abroad/screens/02.jpg" }, { "src": "media/egypt-abroad/screens/03.jpg" }, { "src": "media/egypt-abroad/screens/04.jpg" }, { "src": "media/egypt-abroad/screens/05.jpg" }, { "src": "media/egypt-abroad/screens/06.jpg" }, { "src": "media/egypt-abroad/screens/07.jpg" }, { "src": "media/egypt-abroad/screens/08.jpg" }],
+      "screens": [
+        { "src": "media/egypt-abroad/screens/01.jpg", "caption": { "en": "Home screen with news carousel and services", "ar": "الشاشة الرئيسية مع شريط الأخبار والخدمات" } },
+        { "src": "media/egypt-abroad/screens/02.jpg", "caption": { "en": "Arabic login with national ID and passport", "ar": "تسجيل الدخول بالبطاقة القومية وجواز السفر" } },
+        { "src": "media/egypt-abroad/screens/03.jpg", "caption": { "en": "Appointment booking calendar with available time slots", "ar": "تقويم حجز المواعيد مع المواعيد المتاحة" } },
+        { "src": "media/egypt-abroad/screens/04.jpg", "caption": { "en": "Appointment tracking list with chat buttons", "ar": "قائمة متابعة المواعيد مع أزرار المحادثة" } },
+        { "src": "media/egypt-abroad/screens/05.jpg", "caption": { "en": "Notifications list with filter tabs", "ar": "قائمة الإشعارات مع تبويبات التصفية" } },
+        { "src": "media/egypt-abroad/screens/06.jpg", "caption": { "en": "Official fees page with service dropdowns", "ar": "صفحة الرسوم الرسمية مع قوائم الخدمات" } },
+        { "src": "media/egypt-abroad/screens/07.jpg", "caption": { "en": "Side menu with personal and settings links", "ar": "القائمة الجانبية مع الروابط الشخصية والإعدادات" } },
+        { "src": "media/egypt-abroad/screens/08.jpg", "caption": { "en": "Specific notifications list with status updates", "ar": "قائمة إشعارات محددة مع تحديثات الحالة" } }
+      ],
       "videos": {
         "android": {
           "src": "media/egypt-abroad/android.mp4",
@@ -77,9 +105,31 @@
         }
       ],
       "tech": ["Flutter", "Flavors", "Deep Links", "Firebase", "Play Console", "App Store Connect"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Team", "value": "AppRock" }, "ar": { "label": "الفريق", "value": "AppRock" } },
+        { "en": { "label": "Missions", "value": "Kuwait · Riyadh · Jeddah · Milan" }, "ar": { "label": "البعثات", "value": "الكويت · الرياض · جدة · ميلانو" } },
+        { "en": { "label": "Listings", "value": "8 live store listings" }, "ar": { "label": "القوائم", "value": "8 قوائم متجر نشطة" } },
+        { "en": { "label": "Period", "value": "Aug 2024 — now" }, "ar": { "label": "المدة", "value": "أغسطس 2024 — حتى الآن" } }
+      ],
+      "stats": [
+        { "en": { "value": "310K+", "label": "downloads" }, "ar": { "value": "310K+", "label": "تحميل" } },
+        { "en": { "value": "8", "label": "store listings" }, "ar": { "value": "8", "label": "قوائم متجر" } },
+        { "en": { "value": "1", "label": "codebase" }, "ar": { "value": "1", "label": "قاعدة كود" } },
+        { "en": { "value": "4.5★", "label": "Riyadh rating" }, "ar": { "value": "4.5★", "label": "تقييم الرياض" } }
+      ],
+      "notes": [
+        { "en": { "title": "One codebase, four missions", "body": "Each mission ships its own feature set, branding and store listing from the same Flutter codebase, using flavor-based builds." }, "ar": { "title": "كود واحد، أربع بعثات", "body": "كل بعثة تُصدر مجموعتها الخاصة من الميزات والهوية وقائمة المتجر من كود فلاتر واحد باستخدام نسخ build متعددة." } },
+        { "en": { "title": "Release gates", "body": "Signed builds, test tracks, TestFlight and staged rollouts are promoted through GitHub Actions release gates." }, "ar": { "title": "بوابات الإصدار", "body": "تُرقّى النسخ الموقّعة ومسارات الاختبار وTestFlight والنشر التدريجي عبر بوابات إصدار على GitHub Actions." } },
+        { "en": { "title": "Real reach", "body": "The four apps together pass 310K+ Google Play downloads, with Riyadh holding 4.5 stars from 2.2K+ reviews." }, "ar": { "title": "انتشار حقيقي", "body": "تجاوزت التطبيقات الأربعة مجتمعة 310 ألف تحميل على Google Play، ويحافظ تطبيق الرياض على تقييم 4.5 نجوم من أكثر من 2.2 ألف مراجعة." } }
+      ],
       "status": { "en": "Live on Google Play & App Store — 8 listings", "ar": "متاح على Google Play و App Store — 8 قوائم" },
       "cover": "media/egypt-consulate-apps/cover.jpg",
-      "screens": [{ "src": "media/egypt-consulate-apps/screens/01.jpg" }, { "src": "media/egypt-consulate-apps/screens/02.jpg" }, { "src": "media/egypt-consulate-apps/screens/03.jpg" }],
+      "screens": [
+        { "src": "media/egypt-consulate-apps/screens/01.jpg", "caption": { "en": "Consulate home with QR appointment cards", "ar": "الشاشة الرئيسية للقنصلية مع بطاقات مواعيد QR" } },
+        { "src": "media/egypt-consulate-apps/screens/02.jpg", "caption": { "en": "Arabic login with phone and password fields", "ar": "تسجيل الدخول بالهاتف وكلمة المرور" } },
+        { "src": "media/egypt-consulate-apps/screens/03.jpg", "caption": { "en": "Navigation drawer listing account and inquiry services", "ar": "قائمة التنقل التي تعرض خدمات الحساب والاستفسار" } }
+      ],
       "additionalVideos": [
         {
           "android": {
@@ -130,6 +180,20 @@
         }
       ],
       "tech": ["Flutter", "Google Maps", "SQLite", "FCM", "Platform Channels"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Platform", "value": "Android" }, "ar": { "label": "المنصة", "value": "أندرويد" } },
+        { "en": { "label": "Offline", "value": "SQLite + REST sync" }, "ar": { "label": "بدون إنترنت", "value": "SQLite ومزامنة REST" } },
+        { "en": { "label": "Status", "value": "Private distribution" }, "ar": { "label": "الحالة", "value": "توزيع خاص" } }
+      ],
+      "stats": [
+        { "en": { "value": "2", "label": "platform channels" }, "ar": { "value": "2", "label": "قنوات نظام" } },
+        { "en": { "value": "1", "label": "offline store" }, "ar": { "value": "1", "label": "مخزن محلي" } }
+      ],
+      "notes": [
+        { "en": { "title": "Offline first", "body": "Tracking data lands in SQLite and syncs against the REST APIs when the connection returns, so the last known route stays available." }, "ar": { "title": "يعمل بدون إنترنت", "body": "تُحفظ بيانات التتبع في SQLite وتزامن مع واجهات REST عند عودة الاتصال، فيبقى آخر مسار معروف متاحًا." } },
+        { "en": { "title": "Cold-start notifications", "body": "Actionable FCM notifications carry a deep link that routes correctly even when the app was not running." }, "ar": { "title": "إشعارات تبدأ من الصفر", "body": "تحمل إشعارات FCM التفاعلية رابطًا مباشرًا يوجّه صحيحًا حتى إذا لم يكن التطبيق قيد التشغيل." } }
+      ],
       "status": { "en": "Private distribution (Android)", "ar": "توزيع خاص (أندرويد)" },
       "cover": "media/new-courier-app/cover.jpg",
       "screens": [],
@@ -165,6 +229,20 @@
         }
       ],
       "tech": ["Flutter", "BLoC", "Freezed", "MVVM", "Firebase"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Platforms", "value": "Android · iOS · Web" }, "ar": { "label": "المنصات", "value": "أندرويد · iOS · ويب" } },
+        { "en": { "label": "Auth", "value": "Firebase phone" }, "ar": { "label": "المصادقة", "value": "هاتف عبر Firebase" } },
+        { "en": { "label": "Extras", "value": "Admin panel" }, "ar": { "label": "إضافات", "value": "لوحة إدارة" } }
+      ],
+      "stats": [
+        { "en": { "value": "2", "label": "surfaces" }, "ar": { "value": "2", "label": "واجهة" } },
+        { "en": { "value": "1", "label": "admin panel" }, "ar": { "value": "1", "label": "لوحة إدارة" } }
+      ],
+      "notes": [
+        { "en": { "title": "Directory and admin", "body": "The app lists local businesses with category filters and proximity search; a responsive web panel handles the listings." }, "ar": { "title": "دليل ولوحة إدارة", "body": "يعرض التطبيق المحلات المحلية مع فلترة الفئات والبحث القريب، وتتولى لوحة إدارة ويب متجاوبة إدارة القوائم." } },
+        { "en": { "title": "Phone-number auth", "body": "Sign-in runs through Firebase phone-number authentication, keeping the account step to one code entry." }, "ar": { "title": "مصادقة برقم الهاتف", "body": "يتم الدخول عبر مصادقة Firebase برقم الهاتف، فيقتصر خطوة الحساب على إدخال رمز واحد." } }
+      ],
       "status": { "en": "Live on both stores", "ar": "متاح على المتجرين" },
       "cover": "media/alkharj-business-guide/cover.jpg",
       "screens": [],
@@ -212,15 +290,32 @@
         }
       ],
       "tech": ["Flutter", "Cubit", "FFmpegKit", "CameraX", "video_player", "image_picker"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Platform", "value": "Android" }, "ar": { "label": "المنصة", "value": "أندرويد" } },
+        { "en": { "label": "Engine", "value": "FFmpegKit" }, "ar": { "label": "المحرّك", "value": "FFmpegKit" } },
+        { "en": { "label": "Status", "value": "Private repository" }, "ar": { "label": "الحالة", "value": "مستودع خاص" } },
+        { "en": { "label": "Speed", "value": "0.5× — 3× baked in" }, "ar": { "label": "السرعة", "value": "0.5× — 3× داخل التصدير" } }
+      ],
+      "stats": [
+        { "en": { "value": "0.5–3×", "label": "export speed" }, "ar": { "value": "0.5–3×", "label": "سرعة التصدير" } },
+        { "en": { "value": "3", "label": "core features" }, "ar": { "value": "3", "label": "ميزات أساسية" } },
+        { "en": { "value": "2", "label": "platform APIs" }, "ar": { "value": "2", "label": "واجهات نظام" } }
+      ],
+      "notes": [
+        { "en": { "title": "Duet without echo", "body": "Duet recording keeps the original audio only, so the phone microphone never fights the clip's soundtrack." }, "ar": { "title": "دويت بلا صدى", "body": "يسجّل الدويت بالصوت الأصلي فقط، فلا تتنازع ميكروفون الهاتف مع صوت المقطع." } },
+        { "en": { "title": "Cancellable processing", "body": "FFmpeg work can be cancelled mid-flight, and temporary files are cleaned up on the way out." }, "ar": { "title": "معالجة قابلة للإلغاء", "body": "يمكن إلغاء معالجة FFmpeg أثناء التنفيذ، وتُنظَّف الملفات المؤقتة عند الانتهاء." } },
+        { "en": { "title": "Speed in the file", "body": "Playback speed is baked into the exported file, not only the preview, from 0.5× to 3×." }, "ar": { "title": "السرعة داخل الملف", "body": "تُدمج سرعة التشغيل في الملف المصدَّر لا في المعاينة فقط، من 0.5× إلى 3×." } }
+      ],
       "status": { "en": "Private repository — walkthrough on request", "ar": "مستودع خاص — عرض توضيحي عند الطلب" },
       "cover": "media/remix/cover.jpg",
       "screens": [
-        { "src": "media/remix/screens/android-import-01.jpg" },
-        { "src": "media/remix/screens/android-import-02.jpg" },
-        { "src": "media/remix/screens/android-import-03.jpg" },
-        { "src": "media/remix/screens/android-import-04.jpg" },
-        { "src": "media/remix/screens/android-import-05.jpg" },
-        { "src": "media/remix/screens/android-import-06.jpg" }
+        { "src": "media/remix/screens/android-import-01.jpg", "caption": { "en": "Vertical tool buttons over video preview", "ar": "أزرار أدوات عمودية فوق معاينة الفيديو" } },
+        { "src": "media/remix/screens/android-import-02.jpg", "caption": { "en": "Video display options sheet over clip timeline", "ar": "لوحة خيارات العرض فوق شريط المقطع" } },
+        { "src": "media/remix/screens/android-import-03.jpg", "caption": { "en": "My Remixes list with sort menu open", "ar": "قائمة أعمالي مع قائمة الفرز مفتوحة" } },
+        { "src": "media/remix/screens/android-import-04.jpg", "caption": { "en": "My Remixes library with category filters", "ar": "مكتبة أعمالي مع فلاتر التصنيف" } },
+        { "src": "media/remix/screens/android-import-05.jpg", "caption": { "en": "My Remixes empty state with category filters", "ar": "حالة فارغة في أعمالي مع فلاتر التصنيف" } },
+        { "src": "media/remix/screens/android-import-06.jpg", "caption": { "en": "My Remixes empty list and filter chips", "ar": "قائمة أعمالي الفارغة مع رقائق التصفية" } }
       ],
       "videos": {
         "android": {
@@ -290,12 +385,29 @@
         }
       ],
       "tech": ["Flutter", "Riverpod", "Hive", "Clean Architecture", "Material 3", "Localization"],
+      "facts": [
+        { "en": { "label": "Role", "value": "Flutter Developer" }, "ar": { "label": "الدور", "value": "مطوّر تطبيقات فلاتر" } },
+        { "en": { "label": "Platforms", "value": "Android · iOS" }, "ar": { "label": "المنصات", "value": "أندرويد · iOS" } },
+        { "en": { "label": "State", "value": "Riverpod · Hive" }, "ar": { "label": "الحالة", "value": "Riverpod · Hive" } },
+        { "en": { "label": "Network", "value": "Fully offline" }, "ar": { "label": "الشبكة", "value": "يعمل بدون إنترنت" } },
+        { "en": { "label": "Languages", "value": "AR · EN · ES" }, "ar": { "label": "اللغات", "value": "عربي · إنجليزي · إسباني" } }
+      ],
+      "stats": [
+        { "en": { "value": "3", "label": "languages" }, "ar": { "value": "3", "label": "لغات" } },
+        { "en": { "value": "0", "label": "network calls" }, "ar": { "value": "0", "label": "طلبات شبكة" } },
+        { "en": { "value": "2", "label": "themes" }, "ar": { "value": "2", "label": "سمات" } }
+      ],
+      "notes": [
+        { "en": { "title": "Real alarms", "body": "Every reminder rings as a full-screen alarm with Stop and Mark done, scheduled ahead for Android and inside the iOS window." }, "ar": { "title": "منبّهات حقيقية", "body": "كل تذكير يرن كمنبّه بملء الشاشة مع إيقاف وتمّ الإنجاز، ويُجدوَل مسبقًا لأندرويد وداخل نافذة iOS." } },
+        { "en": { "title": "Rolling scheduler", "body": "A scheduler keeps a rolling window of upcoming alarms under the iOS limit, so a repeating task is never dropped." }, "ar": { "title": "مجدول متجدّد", "body": "يحافظ مجدول على نافذة متجددة من المنبّهات القادمة ضمن حد iOS، فلا تُسقط أي مهمة متكررة." } },
+        { "en": { "title": "Nothing leaves the phone", "body": "No account and no network: tasks, recurrence rules and statistics all live in Hive on the device." }, "ar": { "title": "لا شيء يغادر الهاتف", "body": "بلا حساب وبلا اتصال: المهام وقواعد التكرار والإحصاءات كلها تعيش في Hive على الجهاز." } }
+      ],
       "cover": "media/daily-tasks/cover.jpg",
       "screens": [
-        { "src": "media/daily-tasks/screens/android-import-01.jpg" },
-        { "src": "media/daily-tasks/screens/android-import-02.jpg" },
-        { "src": "media/daily-tasks/screens/android-import-03.jpg" },
-        { "src": "media/daily-tasks/screens/android-import-04.jpg" }
+        { "src": "media/daily-tasks/screens/android-import-01.jpg", "caption": { "en": "New task sheet with title, date and alarm", "ar": "ورقة مهمة جديدة مع العنوان والتاريخ والمنبّه" } },
+        { "src": "media/daily-tasks/screens/android-import-02.jpg", "caption": { "en": "Task list with date strip and progress", "ar": "قائمة المهام مع شريط التاريخ والتقدّم" } },
+        { "src": "media/daily-tasks/screens/android-import-03.jpg", "caption": { "en": "Drawer menu with language and theme options", "ar": "قائمة جانبية مع خيارات اللغة والسمة" } },
+        { "src": "media/daily-tasks/screens/android-import-04.jpg", "caption": { "en": "Language dropdown listing Arabic, English and Spanish", "ar": "قائمة لغات تعرض العربي والإنجليزي والإسباني" } }
       ],
       "videos": {
         "android": {

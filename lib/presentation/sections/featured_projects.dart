@@ -1,30 +1,27 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/models/project.dart';
-import '../../core/models/project_videos.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../l10n/app_localizations.dart';
-import '../widgets/glass_card.dart';
-import '../widgets/landscape_project_frame.dart';
-import '../widgets/project_media_frame.dart';
-import '../widgets/reveal_on_scroll.dart';
+import '../widgets/device_capture.dart';
 import '../widgets/section_title.dart';
-import '../widgets/store_badges.dart';
 import '../widgets/tech_chip.dart';
-import '../widgets/video_platform_picker.dart';
 
-/// How a tile arranges its frame and its text.
-enum _TileLayout { wide, stacked }
-
-/// Featured projects as a bento grid: the first project gets a full-width
-/// tile, the rest share two columns (one on a phone), with no trailing hole.
+/// Featured projects as a gallery wall: one wide horizontal band per
+/// project, stacked vertically, the side alternating band to band.
 ///
-/// The tiles are slivers, so off-screen tiles and their video players are
+/// Each band holds a portrait capture on a lit plate and the project's text
+/// beside it, like a museum wall label. There is no video here at all: the
+/// walkthrough lives on the project page, so the landing page never loads a
+/// walkthrough file.
+///
+/// The section stays a sliver, so off-screen bands and their captures are
 /// never built.
 class FeaturedProjectsSection extends StatelessWidget {
   const FeaturedProjectsSection({super.key, this.headerKey});
@@ -36,19 +33,9 @@ class FeaturedProjectsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final screen = ScreenSize.of(context);
     final featured = [
       ...AppScope.of(context).content.projects.where((p) => p.featured),
     ]..sort((a, b) => a.order.compareTo(b.order));
-
-    final first = featured.first;
-    final rest = featured.skip(1).toList();
-    // Two columns once a tile can still hold a readable line of text.
-    final columns = screen == ScreenSize.phone ? 1 : 2;
-    final rows = <List<Project>>[
-      for (var i = 0; i < rest.length; i += columns)
-        rest.sublist(i, (i + columns).clamp(0, rest.length)),
-    ];
 
     return SliverPadding(
       // Same 1200 max content width as the other sections.
@@ -69,47 +56,22 @@ class FeaturedProjectsSection extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 12),
-              child: RevealOnScroll(
-                child: _ProjectTile(
-                  project: first,
-                  hero: true,
-                  layout: screen == ScreenSize.phone
-                      ? _TileLayout.stacked
-                      : _TileLayout.wide,
+              padding: const EdgeInsetsDirectional.only(top: 8, bottom: 48),
+              child: Text(
+                l10n.featuredProjectsIntro,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppPalette.of(context).mutedText,
                 ),
               ),
             ),
           ),
           SliverList.builder(
-            itemCount: rows.length,
-            itemBuilder: (context, index) {
-              final row = rows[index];
-              return Padding(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < row.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 16),
-                      Expanded(
-                        child: RevealOnScroll(
-                          child: _ProjectTile(
-                            project: row[i],
-                            layout:
-                                screen == ScreenSize.desktop ||
-                                    row.length == 1 &&
-                                        screen == ScreenSize.tablet
-                                ? _TileLayout.wide
-                                : _TileLayout.stacked,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-            },
+            itemCount: featured.length,
+            itemBuilder: (context, index) => _GalleryBand(
+              project: featured[index],
+              index: index,
+              total: featured.length,
+            ),
           ),
         ],
       ),
@@ -117,138 +79,200 @@ class FeaturedProjectsSection extends StatelessWidget {
   }
 }
 
-/// One project tile: the phone frame, the impact line, the title, the
-/// subtitle, the tech chips, the store badges and the details button.
-class _ProjectTile extends StatefulWidget {
-  const _ProjectTile({
+/// One band of the wall: a plate and a wall label, side by side on desktop
+/// and tablet, stacked on a phone.
+///
+/// The band settles as it crosses the middle of the viewport: the whole row
+/// fades and lifts, and the plate drifts further than the label. Under
+/// reduced motion the band is flat, fully opaque, and never listens to the
+/// scroll.
+class _GalleryBand extends StatefulWidget {
+  const _GalleryBand({
     required this.project,
-    required this.layout,
-    this.hero = false,
+    required this.index,
+    required this.total,
   });
 
   final Project project;
-  final _TileLayout layout;
 
-  /// The full-width tile: it keeps the status line and every store badge.
-  final bool hero;
+  /// The band's position in the wall, used for the label's index number.
+  final int index;
+
+  final int total;
 
   @override
-  State<_ProjectTile> createState() => _ProjectTileState();
+  State<_GalleryBand> createState() => _GalleryBandState();
 }
 
-class _ProjectTileState extends State<_ProjectTile> {
-  VideoPlatform? _selectedPlatform;
-  bool _hovered = false;
+class _GalleryBandState extends State<_GalleryBand> {
+  /// Measured outside the band's own transform, so the parallax cannot feed
+  /// back into the measurement.
+  final _bandKey = GlobalKey();
+
+  ScrollPosition? _position;
+  double _progress = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == null || position == _position) return;
+    _position?.removeListener(_update);
+    _position = position;
+    position.addListener(_update);
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_update);
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a first pass a band that is already on screen would sit at 25%
+    // opacity until the first scroll.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  void _update() {
+    if (!mounted) return;
+    final position = _position;
+    if (position == null) return;
+    final next = _viewportProgress(position, _bandKey);
+    if ((next - _progress).abs() <= 0.004) return;
+    setState(() => _progress = next);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final screen = ScreenSize.of(context);
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
     final project = widget.project;
-    final accent = project.accentColor;
-    final available = project.videos.available;
-    final entry =
-        available.where((entry) => entry.$1 == _selectedPlatform).firstOrNull ??
-        project.videos.primary;
-    final video = entry?.$2;
+    final phone = ScreenSize.of(context) == ScreenSize.phone;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    // A frame narrower than 160 cannot hold three 48px video controls in a
-    // row, so the small tiles keep their controls usable.
-    final frameWidth = switch (widget.layout) {
-      _TileLayout.wide =>
-        widget.hero ? (screen == ScreenSize.tablet ? 180.0 : 200.0) : 160.0,
-      _TileLayout.stacked => 160.0,
-    };
+    final progress = reduceMotion ? 0.5 : _progress;
+    final settle = reduceMotion
+        ? 1.0
+        : Curves.easeOutCubic.transform(
+            ((progress - 0.15) / 0.45).clamp(0.0, 1.0),
+          );
+    final opacity = reduceMotion
+        ? 1.0
+        : (0.25 + settle * 0.75).clamp(0.0, 1.0);
+    final rowOffset = reduceMotion ? 0.0 : (1 - settle) * 28;
+    final plateOffset = reduceMotion ? 0.0 : (0.5 - progress) * 40;
+    final labelOffset = reduceMotion ? 0.0 : (0.5 - progress) * 16;
 
-    final media = video == null
-        ? SizedBox(
-            width: widget.layout == _TileLayout.wide ? 280 : double.infinity,
-            child: LandscapeProjectFrame(project: project),
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
+    final title = project.title.of(locale);
+    final plate = DeviceCapture(
+      src: project.cover,
+      title: title,
+      width: phone ? 210 : 230,
+      hero: true,
+      heroTag: 'project-${project.slug}',
+    );
+    final label = _WallLabel(project: project, index: widget.index);
+    // The label keeps a margin on the side that faces the edge of the wall,
+    // so the text never runs into it.
+    final labelColumn = Padding(
+      padding: EdgeInsetsDirectional.only(
+        end: widget.index.isEven ? 48 : 0,
+        start: widget.index.isEven ? 0 : 48,
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: label,
+      ),
+    );
+
+    final Widget content = phone
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProjectMediaFrame(
-                project: project,
-                video: video,
-                platform: entry!.$1,
-                width: frameWidth,
-                accent: accent,
+              Center(child: plate),
+              const SizedBox(height: 24),
+              Transform.translate(
+                offset: Offset(0, labelOffset),
+                child: label,
               ),
-              if (available.length > 1) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: frameWidth,
-                  child: VideoPlatformPicker(
-                    selected: entry.$1,
-                    compact: true,
-                    onChanged: (value) =>
-                        setState(() => _selectedPlatform = value),
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // The sides alternate band to band. Because the row is
+              // direction-aware, the alternation mirrors in Arabic: the plate
+              // of an even band always leads on the start side.
+              if (widget.index.isEven) ...[
+                Expanded(
+                  flex: 7,
+                  child: Center(
+                    child: Transform.translate(
+                      offset: Offset(0, plateOffset),
+                      child: plate,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+                Expanded(flex: 4, child: labelColumn),
+              ] else ...[
+                Expanded(flex: 4, child: labelColumn),
+                const SizedBox(width: 40),
+                Expanded(
+                  flex: 7,
+                  child: Center(
+                    child: Transform.translate(
+                      offset: Offset(0, plateOffset),
+                      child: plate,
+                    ),
                   ),
                 ),
               ],
             ],
           );
 
-    final text = _TileText(
-      project: project,
-      platform: entry?.$1,
-      hero: widget.hero,
-    );
-
-    final Widget body;
-    if (widget.layout == _TileLayout.stacked) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(child: media),
-          const SizedBox(height: 20),
-          text,
-        ],
-      );
-    } else {
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          media,
-          const SizedBox(width: 24),
-          Expanded(child: text),
-        ],
-      );
-    }
-
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            if (_hovered)
-              BoxShadow(color: accent.withValues(alpha: 0.18), blurRadius: 32),
-          ],
-        ),
-        child: GlassCard(
-          padding: EdgeInsetsDirectional.all(
-            screen == ScreenSize.phone ? 16 : 24,
+    return Padding(
+      key: ValueKey('gallery-band-${project.slug}'),
+      padding: EdgeInsetsDirectional.only(
+        top: widget.index == 0
+            ? 0
+            : phone
+            ? 48
+            : 72,
+      ),
+      child: Semantics(
+        button: true,
+        label: l10n.openProject(title),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.push('/projects/${project.slug}'),
+          child: Opacity(
+            key: _bandKey,
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(0, rowOffset),
+              child: content,
+            ),
           ),
-          borderColor: accent.withValues(alpha: 0.45),
-          hoverBorderColor: accent,
-          child: body,
         ),
       ),
     );
   }
 }
 
-/// The text column of a tile: impact, title, subtitle, chips, badges and the
-/// details button. The summary lives on the project page, not on the tile.
-class _TileText extends StatelessWidget {
-  const _TileText({required this.project, required this.hero, this.platform});
+/// The text beside a plate, laid out like a museum wall label: index, title,
+/// subtitle, summary, tech chips and status.
+class _WallLabel extends StatelessWidget {
+  const _WallLabel({required this.project, required this.index});
 
   final Project project;
-  final bool hero;
-  final VideoPlatform? platform;
+
+  /// The zero-padded position of the project on the wall.
+  final int index;
 
   /// At most four chips; the rest collapse into a "+N" chip.
   static const _maxChips = 4;
@@ -257,31 +281,40 @@ class _TileText extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
-    final textTheme = Theme.of(context).textTheme;
-    final muted = AppPalette.of(context).mutedText;
-    final status = project.status;
+    final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
     final chips = project.tech.take(_maxChips).toList();
     final extra = project.tech.length - chips.length;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (project.impact case final impact?) ...[
-          Text(
-            impact.of(locale),
-            style: textTheme.titleMedium?.copyWith(
-              color: AppPalette.of(context).accentInk,
-            ),
+        Container(width: 28, height: 2, color: palette.accentInk),
+        const SizedBox(height: 12),
+        Text(
+          (index + 1).toString().padLeft(2, '0'),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: palette.accentInk,
+            letterSpacing: 1.6,
           ),
-          const SizedBox(height: 10),
-        ],
-        Text(project.title.of(locale), style: textTheme.headlineSmall),
-        const SizedBox(height: 4),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          project.title.of(locale),
+          style: theme.textTheme.headlineMedium?.copyWith(height: 1.1),
+        ),
+        const SizedBox(height: 10),
         Text(
           project.subtitle.of(locale),
-          style: textTheme.bodyMedium?.copyWith(color: muted),
+          style: theme.textTheme.bodyMedium?.copyWith(color: palette.mutedText),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        Text(
+          project.summary.of(locale),
+          style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
+        ),
+        const SizedBox(height: 18),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -290,39 +323,49 @@ class _TileText extends StatelessWidget {
             if (extra > 0) TechChip(label: '+$extra'),
           ],
         ),
-        if (hero && status != null) ...[
-          const SizedBox(height: 12),
+        if (project.status case final status?) ...[
+          const SizedBox(height: 18),
           Text(
-            status.of(locale),
-            style: textTheme.bodySmall?.copyWith(color: muted),
+            status.of(locale).toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 11,
+              color: palette.accentInk.withValues(alpha: 0.85),
+              letterSpacing: 1.2,
+            ),
           ),
         ],
-        if (project.links.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          // A small tile shows one city; the rest live on the project page.
-          StoreBadges(
-            links: project.links,
-            maxGroups: hero || ScreenSize.of(context) == ScreenSize.phone
-                ? null
-                : 1,
+        const SizedBox(height: 10),
+        TextButton(
+          onPressed: () => context.push('/projects/${project.slug}'),
+          style: TextButton.styleFrom(
+            foregroundColor: palette.accentInk,
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+            minimumSize: const Size(44, 44),
           ),
-        ],
-        const SizedBox(height: 8),
-        TextButton.icon(
-          onPressed: () => context.go(
-            Uri(
-              path: '/projects/${project.slug}',
-              queryParameters:
-                  project.videos.available.length > 1 && platform != null
-                  ? {'platform': platform!.name}
-                  : null,
-            ).toString(),
-          ),
-          // arrow_forward mirrors itself in RTL.
-          icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-          label: Text(l10n.details),
+          child: Text(l10n.details),
         ),
       ],
     );
   }
+}
+
+/// Maps an element's position in the scroll to a 0..1 progress value.
+///
+/// 0 = the element is just entering from the bottom of the viewport,
+/// 1 = it has scrolled fully past the top.
+///
+/// The value is derived from the scroll offset and the element's own layout
+/// offset, never from its painted position: a scroll notification arrives
+/// before the viewport has moved, so a painted position would be stale.
+double _viewportProgress(ScrollPosition position, GlobalKey key) {
+  if (!position.hasPixels) return 0;
+  final box = key.currentContext?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return 0;
+  final viewport = RenderAbstractViewport.of(box);
+  // The scroll offset at which the element sits at the top of the viewport.
+  final reveal = viewport.getOffsetToReveal(box, 0).offset;
+  final height = position.viewportDimension;
+  final start = reveal - height;
+  final span = height + box.size.height;
+  return ((position.pixels - start) / span).clamp(0.0, 1.0);
 }

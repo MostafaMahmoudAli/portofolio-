@@ -99,6 +99,18 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
 
 late FakeVideoPlatform platform;
 
+/// The URL an [Image] points at, whether it is a plain network image or one
+/// wrapped in a resize for the size it is drawn at.
+String? imageUrl(Widget widget) {
+  final provider = (widget as Image).image;
+  if (provider is NetworkImage) return provider.url;
+  if (provider is ResizeImage) {
+    final child = provider.imageProvider;
+    if (child is NetworkImage) return child.url;
+  }
+  return null;
+}
+
 /// Players stacked below a 1000 px spacer, in an 800 px tall viewport.
 Future<ScrollController> pumpPlayers(
   WidgetTester tester, {
@@ -259,24 +271,46 @@ void main() {
   });
 
   testWidgets(
-    'never more than two controllers; an evicted player drops back to its poster',
+    'never more than four controllers; an evicted player drops back to its poster',
     (tester) async {
       // Not lazy, so player 0 stays mounted and must be evicted, not unmounted.
-      final scroll = await pumpPlayers(tester, count: 3, lazy: false);
-      for (final y in [800.0, 1400.0, 2000.0]) {
+      final scroll = await pumpPlayers(tester, count: 5, lazy: false);
+      for (final y in [800.0, 1400.0, 2000.0, 2600.0, 3200.0]) {
         await scrollTo(tester, scroll, y);
         // The controller's dispose finishes on a real-time tick, not fake time.
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
-        expect(platform.live.length, lessThanOrEqualTo(2));
+        expect(platform.live.length, lessThanOrEqualTo(4));
       }
-      expect(platform.created, 3);
-      expect(VideoControllerManager.instance.controllerCount, 2);
-      // Player 0 was evicted: its VideoPlayer is gone, so at most 2 remain.
+      expect(platform.created, 5);
+      expect(VideoControllerManager.instance.controllerCount, 4);
+      // Player 0 was evicted: it falls back to its poster, so only the four
+      // newer players keep a live VideoPlayer.
+      final showing = <String>{};
+      for (final player in tester.widgetList<ProjectVideoPlayer>(
+        find.byType(ProjectVideoPlayer),
+      )) {
+        if (find
+            .descendant(
+              of: find.byWidget(player),
+              matching: find.byType(VideoPlayer),
+            )
+            .evaluate()
+            .isNotEmpty) {
+          showing.add(player.video.src);
+        }
+      }
+      expect(showing, hasLength(4));
+      expect(showing, isNot(contains('media/v0/demo.mp4')));
+      // The evicted player keeps its poster on screen.
       expect(
-        find.byType(VideoPlayer, skipOffstage: false).evaluate().length,
-        lessThanOrEqualTo(2),
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              (imageUrl(w) ?? '').endsWith('/media/v0/poster.jpg'),
+        ),
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await unmount(tester);
@@ -293,14 +327,35 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a failed video shows the placeholder, not an error', (
+  testWidgets('a failed video shows a designed error card, not a player', (
     tester,
   ) async {
     platform.failCreate = true;
     final scroll = await pumpPlayers(tester);
     await scrollTo(tester, scroll, 800);
     expect(find.byType(VideoPlayer), findsNothing);
+    // The failure reads as a designed panel, not as a broken image.
+    expect(find.byIcon(Icons.videocam_off_outlined), findsOneWidget);
+    expect(find.text('Video unavailable'), findsOneWidget);
     expect(find.text('Video 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('the poster decodes at the size it is drawn at', (
+    tester,
+  ) async {
+    final scroll = await pumpPlayers(tester);
+    await scrollTo(tester, scroll, 800);
+    final poster = tester.widget<Image>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            (imageUrl(w) ?? '').endsWith('/media/v0/poster.jpg'),
+      ),
+    );
+    expect(poster.image, isA<ResizeImage>());
+    expect((poster.image as ResizeImage).width, greaterThan(0));
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });

@@ -3,16 +3,21 @@ import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../core/models/project_video.dart';
+import '../../core/theme/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import 'project_placeholder.dart';
 import 'project_video_controls.dart';
 
-/// Keeps at most two video controllers alive at a time. When a third
+/// Keeps at most four video controllers alive at a time. When a fifth
 /// controller is needed, the oldest (least recently used) one is disposed.
+///
+/// The cap was two, which silently reverted a project with two platforms plus
+/// an additional recording to its poster: the third video evicted the second.
 class VideoControllerManager {
   VideoControllerManager._();
   static final VideoControllerManager instance = VideoControllerManager._();
 
-  static const int _maxControllers = 2;
+  static const int _maxControllers = 4;
   final Map<String, VideoPlayerController> _byUrl = {};
   final Map<String, VoidCallback> _onEvicted = {};
   final List<String> _order = []; // most-recently-used first
@@ -75,7 +80,8 @@ class VideoControllerManager {
 /// At most two controllers are alive at a time, managed by
 /// [VideoControllerManager]. A tap unmutes the video and shows simple
 /// controls. A missing poster shows a neutral placeholder in its
-/// place; a failed video replaces the whole player with it. Under reduced motion the video does not
+/// place; a failed video replaces the whole player with a designed error
+/// card, and a buffering one says so. Under reduced motion the video does not
 /// autoplay; the poster is shown with a play button instead.
 ///
 /// Rebuilds are deliberately scarce: visibility only acquires/pauses the
@@ -87,10 +93,15 @@ class ProjectVideoPlayer extends StatefulWidget {
     super.key,
     required this.video,
     required this.title,
+    this.fieldColor = Colors.black,
   });
 
   final ProjectVideo video;
   final String title;
+
+  /// The colour behind the capture. The walkthrough panel letterboxes a
+  /// portrait capture on a dark field instead of cropping it.
+  final Color fieldColor;
 
   @override
   State<ProjectVideoPlayer> createState() => _ProjectVideoPlayerState();
@@ -206,53 +217,131 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     if (_videoError) {
-      return ProjectPlaceholder(title: widget.title);
+      return _VideoErrorCard(title: widget.title);
     }
+
+    final ratio = MediaQuery.devicePixelRatioOf(context);
 
     return VisibilityDetector(
       key: ObjectKey(this),
       onVisibilityChanged: _onVisibilityChanged,
       child: GestureDetector(
         onTap: _reduceMotion ? null : _onPlayTap,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              // A missing poster shows the placeholder in its place; the video
-              // still loads and plays over it when visible.
-              child: ColoredBox(
-                color: Colors.black,
-                child: Image.network(
-                  _posterUrl,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) =>
-                      ProjectPlaceholder(title: widget.title),
-                ),
-              ),
-            ),
-            if (_showVideo)
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
               Positioned.fill(
+                // A missing poster shows the placeholder in its place; the
+                // video still loads and plays over it when visible.
                 child: ColoredBox(
-                  color: Colors.black,
-                  child: FittedBox(
+                  color: widget.fieldColor,
+                  child: Image.network(
+                    _posterUrl,
                     fit: BoxFit.contain,
-                    child: SizedBox(
-                      width: _controller!.value.size.width,
-                      height: _controller!.value.size.height,
-                      child: VideoPlayer(_controller!),
-                    ),
+                    cacheWidth: (constraints.maxWidth * ratio).round(),
+                    errorBuilder: (context, error, stackTrace) =>
+                        ProjectPlaceholder(title: widget.title),
                   ),
                 ),
               ),
-            // Reduced motion never autoplays: the paused bar offers play.
-            if (_controller?.value.isInitialized ?? false)
-              Positioned.fill(
-                child: ProjectVideoControls(
-                  key: ObjectKey(_controller),
-                  controller: _controller!,
-                  onSurfaceTap: _onPlayTap,
+              if (_showVideo)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: widget.fieldColor,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: _controller!.value.size.width,
+                        height: _controller!.value.size.height,
+                        child: VideoPlayer(_controller!),
+                      ),
+                    ),
+                  ),
+                ),
+              // Reduced motion never autoplays: the paused bar offers play.
+              if (_controller?.value.isInitialized ?? false)
+                Positioned.fill(
+                  child: ProjectVideoControls(
+                    key: ObjectKey(_controller),
+                    controller: _controller!,
+                    onSurfaceTap: _onPlayTap,
+                  ),
+                ),
+              // A buffering player looks like an idle one unless it says so.
+              if (_controller?.value.isBuffering ?? false)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: widget.fieldColor.withValues(alpha: 0.55),
+                    child: Center(
+                      child: Semantics(
+                        label: AppLocalizations.of(context).bufferingVideo,
+                        child: const SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The designed error card: a recording that cannot be played reads as a
+/// designed panel, not as a broken image.
+class _VideoErrorCard extends StatelessWidget {
+  const _VideoErrorCard({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.background,
+        border: Border.all(color: palette.surfaceBorder),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.videocam_off_outlined,
+                size: 28,
+                color: palette.accentInk,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.videoUnavailable,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: palette.text,
                 ),
               ),
-          ],
+              if (title.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.mutedText,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

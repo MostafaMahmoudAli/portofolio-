@@ -74,5 +74,17 @@
   "previousProject": "Previous project",
   "nextProject": "Next project",
   "selectVideo": "Play video {number}",
-  "@selectVideo": { "placeholders": { "number": { "type": "int" } } }
+  "@selectVideo": { "placeholders": { "number": { "type": "int" } } },
+  "featuredProjectsIntro": "Selected work, presented like plates in a gallery.",
+  "atAGlance": "At a glance",
+  "whatIOwned": "What I owned",
+  "technicalNotes": "Technical notes",
+  "walkthrough": "Walkthrough",
+  "relatedWork": "Related work",
+  "showScreen": "Show screen {number}",
+  "@showScreen": { "placeholders": { "number": { "type": "int" } } },
+  "expandNotes": "Expand technical notes",
+  "collapseNotes": "Collapse technical notes",
+  "bufferingVideo": "Buffering video",
+  "videoUnavailable": "Video unavailable"
 }

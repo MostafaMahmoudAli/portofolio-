@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/presentation/widgets/contact_band.dart';
 import 'package:portfolio/presentation/pages/project_page.dart';
-import 'package:portfolio/presentation/widgets/project_platform_gallery.dart';
+import 'package:portfolio/presentation/widgets/device_capture.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -33,16 +33,20 @@ Future<void> main() async {
       location: '/projects/${project.slug}',
       reducedMotion: true,
     );
-    expect(find.text(project.summary.en), findsNothing);
+    // The summary is told once, in the "At a glance" card.
+    expect(find.text(project.summary.en), findsOneWidget);
     expect(find.byKey(const ValueKey('project-quick-facts')), findsOneWidget);
-    final gallery = find.byType(ProjectPlatformGallery);
+    // The device stage is the pinned column beside the story.
+    final stage = find.byType(DeviceCapture);
+    expect(stage, findsOneWidget);
     final scroll = helpers.scrollOf(tester, ProjectPage);
     scroll.jumpTo(160);
     await helpers.frames(tester);
-    final top = tester.getTopLeft(gallery).dy;
+    final top = tester.getTopLeft(stage).dy;
     scroll.jumpTo(190);
     await helpers.frames(tester);
-    expect(tester.getTopLeft(gallery).dy, closeTo(top, 1));
+    // The stage holds its place while the story scrolls past it.
+    expect(tester.getTopLeft(stage).dy, closeTo(top, 1));
     expect(tester.takeException(), isNull);
     await helpers.unmount(tester);
   });

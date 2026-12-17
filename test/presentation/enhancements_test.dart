@@ -9,7 +9,6 @@ import 'package:portfolio/presentation/sections/hero_section.dart';
 import 'package:portfolio/presentation/widgets/glass_card.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
 import 'package:portfolio/presentation/widgets/nav_menu_sheet.dart';
-import 'package:portfolio/presentation/widgets/phone_frame.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -80,7 +79,7 @@ Future<void> main() async {
       });
     }
 
-    testWidgets('first featured card fits 520 px at 1440x900 in $language', (
+    testWidgets('first featured band fits 520 px at 1440x900 in $language', (
       tester,
     ) async {
       await helpers.pumpPage(
@@ -90,13 +89,21 @@ Future<void> main() async {
         language: language,
         reducedMotion: true,
       );
-      final frame = find.byType(PhoneFrame, skipOffstage: false).first;
-      await tester.ensureVisible(frame);
+      final project = helpers.content.projects.firstWhere((p) => p.featured);
+      // The wall builds its bands lazily, so scroll the first one into view.
+      final band = find.byKey(ValueKey('gallery-band-${project.slug}'));
+      for (var i = 0; i < 40 && band.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+        await tester.pump();
+      }
       await helpers.frames(tester);
-      final card = find
-          .ancestor(of: frame, matching: find.byType(GlassCard))
-          .first;
-      expect(tester.getSize(card).height, lessThanOrEqualTo(520));
+      expect(band, findsOneWidget);
+      expect(tester.getSize(band).height, lessThanOrEqualTo(520));
+      // The wall is a stack of bands, not a grid of glass cards.
+      expect(
+        find.ancestor(of: band, matching: find.byType(GlassCard)),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
       await helpers.unmount(tester);
     });

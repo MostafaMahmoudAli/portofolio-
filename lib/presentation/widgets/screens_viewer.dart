@@ -192,13 +192,30 @@ class _ScreensViewerState extends State<ScreensViewer> {
                                   vertical: 8,
                                 ),
                                 child: SizedBox.expand(
-                                  child: Image.network(
-                                    Uri.base.resolve(screen.src).toString(),
-                                    fit: BoxFit.contain,
-                                    excludeFromSemantics: true,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            const ProjectPlaceholder(),
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) =>
+                                        Image.network(
+                                          Uri.base
+                                              .resolve(screen.src)
+                                              .toString(),
+                                          fit: BoxFit.contain,
+                                          excludeFromSemantics: true,
+                                          // Decode at the drawn size: the
+                                          // viewer shows one screen at a
+                                          // time, never the whole set.
+                                          cacheWidth: (constraints.maxWidth *
+                                                  MediaQuery
+                                                      .devicePixelRatioOf(
+                                                        context,
+                                                      ))
+                                              .round(),
+                                          errorBuilder:
+                                              (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) => const ProjectPlaceholder(),
+                                        ),
                                   ),
                                 ),
                               ),

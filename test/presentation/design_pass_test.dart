@@ -107,7 +107,7 @@ Future<void> main() async {
     });
 
     testWidgets(
-      'localized availability, proof and eyebrows are visible in $language',
+      'localized availability, wall labels and eyebrows are visible in $language',
       (tester) async {
         await helpers.pumpPage(
           tester,
@@ -117,12 +117,30 @@ Future<void> main() async {
         );
         final l10n = AppLocalizations.of(tester.element(find.byType(HomePage)));
         expect(find.text(l10n.availability), findsOneWidget);
-        final impact = helpers.content.projects.first.impact!;
+        final project = helpers.content.projects.first;
         tester
             .widget<NavBar>(find.byType(NavBar))
             .onSectionTap(HomeSection.projects);
         await helpers.frames(tester, 16);
-        expect(find.text(impact.of(Locale(language))), findsOneWidget);
+        // The featured wall labels carry the project's own localized text.
+        final band = find.byKey(
+          ValueKey('gallery-band-${project.slug}'),
+        );
+        expect(band, findsOneWidget);
+        expect(
+          find.descendant(
+            of: band,
+            matching: find.text(project.subtitle.of(Locale(language))),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: band,
+            matching: find.text(project.summary.of(Locale(language))),
+          ),
+          findsOneWidget,
+        );
         expect(
           find.byWidgetPredicate(
             (widget) => widget is SectionTitle && widget.eyebrow != null,
