@@ -473,6 +473,19 @@ Future<void> main() async {
     },
   );
 
+  testWidgets('video controls still take clicks after the page scrolls', (
+    tester,
+  ) async {
+    await pumpPage(tester, location: '/projects/daily-tasks');
+    // Far enough that the pinned controls leave the column's first position.
+    scrollOf(tester, ProjectPage).jumpTo(400);
+    await frames(tester);
+    await tester.tap(find.byTooltip('Pause video'), warnIfMissed: false);
+    await frames(tester);
+    expect(platform.calls.last, 'pause');
+    await unmount(tester);
+  });
+
   testWidgets('Back falls back to home when no page is underneath', (
     tester,
   ) async {

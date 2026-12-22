@@ -324,37 +324,33 @@ class _StickyColumnsState extends State<_StickyColumns> {
       key: _row,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 380,
-          child: AnimatedBuilder(
-            animation: widget.scroll,
-            child: SizedBox(key: _media, child: widget.media),
-            builder: (context, child) {
-              final row = _row.currentContext?.findRenderObject();
-              final media = _media.currentContext?.findRenderObject();
-              var offset = 0.0;
-              if (row is RenderBox &&
-                  media is RenderBox &&
-                  row.hasSize &&
-                  media.hasSize) {
-                final top = math.min(
-                  88.0,
-                  MediaQuery.sizeOf(context).height - media.size.height - 16,
-                );
-                final start = RenderAbstractViewport.of(
-                  row,
-                ).getOffsetToReveal(row, 0).offset;
-                offset = (widget.scroll.offset - start + top).clamp(
-                  0.0,
-                  math.max(0.0, row.size.height - media.size.height),
-                );
-              }
-              return Transform.translate(
-                offset: Offset(0, offset),
-                child: child,
+        // The offset must stay outside the fixed-size box: a box ignores clicks
+        // on anything painted past its own edges.
+        AnimatedBuilder(
+          animation: widget.scroll,
+          child: SizedBox(key: _media, width: 380, child: widget.media),
+          builder: (context, child) {
+            final row = _row.currentContext?.findRenderObject();
+            final media = _media.currentContext?.findRenderObject();
+            var offset = 0.0;
+            if (row is RenderBox &&
+                media is RenderBox &&
+                row.hasSize &&
+                media.hasSize) {
+              final top = math.min(
+                88.0,
+                MediaQuery.sizeOf(context).height - media.size.height - 16,
               );
-            },
-          ),
+              final start = RenderAbstractViewport.of(
+                row,
+              ).getOffsetToReveal(row, 0).offset;
+              offset = (widget.scroll.offset - start + top).clamp(
+                0.0,
+                math.max(0.0, row.size.height - media.size.height),
+              );
+            }
+            return Transform.translate(offset: Offset(0, offset), child: child);
+          },
         ),
         const SizedBox(width: 32),
         Expanded(child: widget.details),

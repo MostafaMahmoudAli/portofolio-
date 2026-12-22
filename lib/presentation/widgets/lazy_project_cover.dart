@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-
 import 'project_placeholder.dart';
 import 'project_poster.dart';
 
