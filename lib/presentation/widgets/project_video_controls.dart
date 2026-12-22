@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +9,7 @@ import '../../l10n/app_localizations.dart';
 
 /// Western digits in both languages, independent of the surrounding locale.
 String formatVideoTime(Duration duration) {
-  final seconds = duration.inSeconds.clamp(0, 1 << 53);
+  final seconds = max(0, duration.inSeconds);
   final tail = (seconds % 60).toString().padLeft(2, '0');
   return seconds >= 3600
       ? '${seconds ~/ 3600}:${((seconds ~/ 60) % 60).toString().padLeft(2, '0')}:$tail'
@@ -37,6 +38,9 @@ class _ProjectVideoControlsState extends State<ProjectVideoControls> {
   double? _drag;
   // The mouse left mid-drag; hide once the drag ends, even while paused.
   bool _exitedDuringDrag = false;
+  // A pointer resting on the bar keeps it up, so a button never vanishes
+  // under the cursor.
+  bool _overBar = false;
 
   @override
   void initState() {
@@ -68,8 +72,10 @@ class _ProjectVideoControlsState extends State<ProjectVideoControls> {
 
   void _armIdle() {
     _idle?.cancel();
-    if (!_playing || _drag != null) return;
-    _idle = Timer(const Duration(seconds: 1), () {
+    if (!_playing || _drag != null || _overBar) return;
+    // Long enough to reach a button on a touch screen after the tap that
+    // showed the bar.
+    _idle = Timer(const Duration(seconds: 3), () {
       if (mounted && widget.controller.value.isPlaying) {
         setState(() => _shown = false);
       }
@@ -257,47 +263,54 @@ class _ProjectVideoControlsState extends State<ProjectVideoControls> {
                                           alpha: 0.12,
                                         ),
                                       ),
-                                      child: Slider(
-                                        key: const ValueKey('video-position'),
-                                        label: formatVideoTime(position),
-                                        min: 0,
-                                        max: end > 0 ? end : 1,
-                                        value: position.inMilliseconds
-                                            .toDouble()
-                                            .clamp(0, end > 0 ? end : 1),
-                                        semanticFormatterCallback: (value) =>
-                                            '${l10n.videoPosition}: ${formatVideoTime(Duration(milliseconds: value.round()))}',
-                                        onChangeStart: end <= 0
-                                            ? null
-                                            : (value) {
-                                                _idle?.cancel();
-                                                setState(() {
-                                                  _shown = true;
-                                                  _drag = value;
-                                                });
-                                              },
-                                        onChanged: end <= 0
-                                            ? null
-                                            : (value) =>
-                                                  setState(() => _drag = value),
-                                        onChangeEnd: end <= 0
-                                            ? null
-                                            : (value) async {
-                                                await _seek(
-                                                  Duration(
-                                                    milliseconds: value.round(),
-                                                  ),
-                                                );
-                                                if (!mounted) return;
-                                                setState(() {
-                                                  _drag = null;
-                                                  if (_exitedDuringDrag) {
-                                                    _shown = false;
-                                                  }
-                                                  _exitedDuringDrag = false;
-                                                });
-                                                _armIdle();
-                                              },
+                                      // A slider fills any bounded height, which would stretch
+                                      // the bar over the whole video.
+                                      child: SizedBox(
+                                        height: 48,
+                                        child: Slider(
+                                          key: const ValueKey('video-position'),
+                                          label: formatVideoTime(position),
+                                          min: 0,
+                                          max: end > 0 ? end : 1,
+                                          value: position.inMilliseconds
+                                              .toDouble()
+                                              .clamp(0, end > 0 ? end : 1),
+                                          semanticFormatterCallback: (value) =>
+                                              '${l10n.videoPosition}: ${formatVideoTime(Duration(milliseconds: value.round()))}',
+                                          onChangeStart: end <= 0
+                                              ? null
+                                              : (value) {
+                                                  _idle?.cancel();
+                                                  setState(() {
+                                                    _shown = true;
+                                                    _drag = value;
+                                                  });
+                                                },
+                                          onChanged: end <= 0
+                                              ? null
+                                              : (value) => setState(
+                                                  () => _drag = value,
+                                                ),
+                                          onChangeEnd: end <= 0
+                                              ? null
+                                              : (value) async {
+                                                  await _seek(
+                                                    Duration(
+                                                      milliseconds: value
+                                                          .round(),
+                                                    ),
+                                                  );
+                                                  if (!mounted) return;
+                                                  setState(() {
+                                                    _drag = null;
+                                                    if (_exitedDuringDrag) {
+                                                      _shown = false;
+                                                    }
+                                                    _exitedDuringDrag = false;
+                                                  });
+                                                  _armIdle();
+                                                },
+                                        ),
                                       ),
                                     );
                                     final style = Theme.of(context)
@@ -338,53 +351,65 @@ class _ProjectVideoControlsState extends State<ProjectVideoControls> {
                                         mute,
                                       ],
                                     );
-                                    return Padding(
-                                      padding:
-                                          const EdgeInsetsDirectional.symmetric(
-                                            horizontal: 2,
-                                          ),
-                                      child: constraints.maxWidth >= 440
-                                          ? Row(
-                                              children: [
-                                                back,
-                                                play,
-                                                forward,
-                                                Expanded(child: timeline),
-                                                mute,
-                                              ],
-                                            )
-                                          : constraints.maxWidth >= 200
-                                          ? Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    back,
-                                                    play,
-                                                    forward,
-                                                    mute,
-                                                  ],
-                                                ),
-                                                timeline,
-                                              ],
-                                            )
-                                          : Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    back,
-                                                    play,
-                                                    forward,
-                                                  ],
-                                                ),
-                                                narrowTimeline,
-                                              ],
+                                    return MouseRegion(
+                                      onEnter: (_) {
+                                        _overBar = true;
+                                        _idle?.cancel();
+                                      },
+                                      onExit: (_) {
+                                        _overBar = false;
+                                        _armIdle();
+                                      },
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.symmetric(
+                                              horizontal: 2,
                                             ),
+                                        child: constraints.maxWidth >= 440
+                                            ? Row(
+                                                children: [
+                                                  back,
+                                                  play,
+                                                  forward,
+                                                  Expanded(child: timeline),
+                                                  mute,
+                                                ],
+                                              )
+                                            : constraints.maxWidth >= 200
+                                            ? Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      back,
+                                                      play,
+                                                      forward,
+                                                      mute,
+                                                    ],
+                                                  ),
+                                                  timeline,
+                                                ],
+                                              )
+                                            : Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      back,
+                                                      play,
+                                                      forward,
+                                                    ],
+                                                  ),
+                                                  narrowTimeline,
+                                                ],
+                                              ),
+                                      ),
                                     );
                                   },
                                 ),

@@ -4,6 +4,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../core/models/project_video.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/seekable_video.dart';
 import '../../l10n/app_localizations.dart';
 import 'project_placeholder.dart';
 import 'project_video_controls.dart';
@@ -126,6 +127,9 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
   /// most once, when the controller transitions from null to created.
   Future<void> _ensureController() async {
     if (_videoError) return;
+    final uri = await seekableVideoUri(Uri.base.resolve(widget.video.src));
+    // Unmounted or scrolled away while loading; the next visit starts over.
+    if (!mounted || !_visible) return;
     final manager = VideoControllerManager.instance;
     final managed = manager.controllerFor(widget.video.src);
     if (_controller != null && managed == _controller) {
@@ -136,11 +140,7 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
       return;
     }
 
-    _controller = manager.acquire(
-      widget.video.src,
-      Uri.base.resolve(widget.video.src),
-      onEvicted: _onEvicted,
-    );
+    _controller = manager.acquire(widget.video.src, uri, onEvicted: _onEvicted);
     final controller = _controller!..addListener(_onControllerChanged);
     try {
       await controller.initialize();
@@ -258,6 +258,38 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
                     ),
                   ),
                 ),
+              // A buffering player looks like an idle one unless it says so.
+              // The veil follows the controller itself, because this widget
+              // rarely rebuilds: drawn here it stuck after the stall ended.
+              // It sits under the bar and lets clicks through, so a stall
+              // never stops the reader from pausing or seeking.
+              if (_controller case final controller?)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ValueListenableBuilder<VideoPlayerValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) => !value.isBuffering
+                          ? const SizedBox.shrink()
+                          : ColoredBox(
+                              color: widget.fieldColor.withValues(alpha: 0.55),
+                              child: Center(
+                                child: Semantics(
+                                  label: AppLocalizations.of(
+                                    context,
+                                  ).bufferingVideo,
+                                  child: const SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
               // Reduced motion never autoplays: the paused bar offers play.
               if (_controller?.value.isInitialized ?? false)
                 Positioned.fill(
@@ -265,23 +297,6 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
                     key: ObjectKey(_controller),
                     controller: _controller!,
                     onSurfaceTap: _onPlayTap,
-                  ),
-                ),
-              // A buffering player looks like an idle one unless it says so.
-              if (_controller?.value.isBuffering ?? false)
-                Positioned.fill(
-                  child: ColoredBox(
-                    color: widget.fieldColor.withValues(alpha: 0.55),
-                    child: Center(
-                      child: Semantics(
-                        label: AppLocalizations.of(context).bufferingVideo,
-                        child: const SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
                   ),
                 ),
             ],

@@ -844,6 +844,29 @@ Future<void> main() async {
     });
   }
 
+  testWidgets('the rail still swaps the frame after the page scrolls', (
+    tester,
+  ) async {
+    await pumpPage(tester, location: '/projects/daily-tasks');
+    scrollOf(tester, ProjectPage).jumpTo(300);
+    await frames(tester, 2);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('device-rail')),
+            matching: find.byType(InkWell),
+          )
+          .at(2),
+      warnIfMissed: false,
+    );
+    await frames(tester);
+    expect(
+      tester.widget<DeviceCapture>(find.byType(DeviceCapture)).src,
+      'media/daily-tasks/screens/android-import-03.jpg',
+    );
+    await unmount(tester);
+  });
+
   testWidgets('the technical notes accordion opens and closes', (tester) async {
     await pumpPage(tester, location: '/projects/egypt-abroad');
     final accordion = find.byType(ProjectNotesAccordion);

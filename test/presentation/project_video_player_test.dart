@@ -86,6 +86,15 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
     positions[playerId ?? live.first] = position;
   }
 
+  void reportBuffering({int? playerId, bool end = false}) =>
+      _events[playerId ?? live.first]!.add(
+        VideoEvent(
+          eventType: end
+              ? VideoEventType.bufferingEnd
+              : VideoEventType.bufferingStart,
+        ),
+      );
+
   @override
   Future<void> setMixWithOthers(bool mixWithOthers) async {}
 
@@ -342,16 +351,13 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('the poster decodes at the size it is drawn at', (
-    tester,
-  ) async {
+  testWidgets('the poster decodes at the size it is drawn at', (tester) async {
     final scroll = await pumpPlayers(tester);
     await scrollTo(tester, scroll, 800);
     final poster = tester.widget<Image>(
       find.byWidgetPredicate(
         (w) =>
-            w is Image &&
-            (imageUrl(w) ?? '').endsWith('/media/v0/poster.jpg'),
+            w is Image && (imageUrl(w) ?? '').endsWith('/media/v0/poster.jpg'),
       ),
     );
     expect(poster.image, isA<ResizeImage>());
