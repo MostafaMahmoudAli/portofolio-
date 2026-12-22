@@ -72,6 +72,8 @@
   "viewLive": "عرض الموقع",
   "previousProject": "المشروع السابق",
   "nextProject": "المشروع التالي",
+  "projectPosition": "المشروع {current} من {total}",
+  "@projectPosition": { "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } } },
   "selectVideo": "تشغيل الفيديو {number}",
   "@selectVideo": { "placeholders": { "number": { "type": "int" } } },
   "featuredProjectsIntro": "أعمال مختارة، معروضة كلوحات في معرض.",

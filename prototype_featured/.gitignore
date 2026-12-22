@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# The real poster images live in the main app's web/media. The prototype links
+# them in with a directory junction (see tool/setup_media.ps1), so this path is
+# machine-local and must never be committed.
+/web/media/

@@ -227,6 +227,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nextProject => 'المشروع التالي';
 
   @override
+  String projectPosition(int current, int total) {
+    return 'المشروع $current من $total';
+  }
+
+  @override
   String selectVideo(int number) {
     return 'تشغيل الفيديو $number';
   }

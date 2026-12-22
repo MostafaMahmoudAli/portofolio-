@@ -4,16 +4,28 @@ import 'project_placeholder.dart';
 
 /// Static media only: safe to use in a Hero shuttle, never owns a controller.
 class ProjectPoster extends StatelessWidget {
-  const ProjectPoster({super.key, required this.path, this.accent});
+  const ProjectPoster({
+    super.key,
+    required this.path,
+    this.accent,
+    this.fallback,
+  });
 
   final String? path;
 
   /// The project's own tint, used by the fallback placeholder.
   final Color? accent;
 
+  /// A designed stand-in for a missing or not-yet-loaded poster.
+  ///
+  /// The neutral [ProjectPlaceholder] is used when this is null, so every
+  /// other caller keeps the placeholder it had before.
+  final Widget? fallback;
+
   @override
   Widget build(BuildContext context) {
-    if (path == null) return ProjectPlaceholder(accent: accent);
+    final standIn = fallback ?? ProjectPlaceholder(accent: accent);
+    if (path == null) return standIn;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, constraints) => Image.network(
@@ -25,9 +37,8 @@ class ProjectPoster extends StatelessWidget {
             ? (constraints.maxWidth * ratio).round()
             : null,
         frameBuilder: (context, child, frame, synchronous) =>
-            frame != null ? child : ProjectPlaceholder(accent: accent),
-        errorBuilder: (context, error, stackTrace) =>
-            ProjectPlaceholder(accent: accent),
+            frame != null ? child : standIn,
+        errorBuilder: (context, error, stackTrace) => standIn,
       ),
     );
   }
