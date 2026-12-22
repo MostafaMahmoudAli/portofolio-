@@ -288,6 +288,21 @@ void main() {
     await mouse.removePointer();
   });
 
+  testWidgets('a wide bar sits at the bottom and leaves the video clickable', (
+    tester,
+  ) async {
+    await pumpPlayer(tester, width: 700);
+    final video = tester.getRect(find.byType(ProjectVideoControls));
+    final bar = tester.getRect(
+      find.byKey(const ValueKey('video-controls-bar')),
+    );
+    expect(bar.bottom, video.bottom);
+    expect(bar.height, 48);
+    await tester.tapAt(video.center);
+    await frames(tester, 2);
+    expect(platform.seeks, isEmpty);
+  });
+
   testWidgets('Space and arrows control the focused player', (tester) async {
     await pumpPlayer(tester);
     await tester.tapAt(

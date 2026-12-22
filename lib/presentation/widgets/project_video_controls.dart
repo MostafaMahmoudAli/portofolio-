@@ -263,47 +263,54 @@ class _ProjectVideoControlsState extends State<ProjectVideoControls> {
                                           alpha: 0.12,
                                         ),
                                       ),
-                                      child: Slider(
-                                        key: const ValueKey('video-position'),
-                                        label: formatVideoTime(position),
-                                        min: 0,
-                                        max: end > 0 ? end : 1,
-                                        value: position.inMilliseconds
-                                            .toDouble()
-                                            .clamp(0, end > 0 ? end : 1),
-                                        semanticFormatterCallback: (value) =>
-                                            '${l10n.videoPosition}: ${formatVideoTime(Duration(milliseconds: value.round()))}',
-                                        onChangeStart: end <= 0
-                                            ? null
-                                            : (value) {
-                                                _idle?.cancel();
-                                                setState(() {
-                                                  _shown = true;
-                                                  _drag = value;
-                                                });
-                                              },
-                                        onChanged: end <= 0
-                                            ? null
-                                            : (value) =>
-                                                  setState(() => _drag = value),
-                                        onChangeEnd: end <= 0
-                                            ? null
-                                            : (value) async {
-                                                await _seek(
-                                                  Duration(
-                                                    milliseconds: value.round(),
-                                                  ),
-                                                );
-                                                if (!mounted) return;
-                                                setState(() {
-                                                  _drag = null;
-                                                  if (_exitedDuringDrag) {
-                                                    _shown = false;
-                                                  }
-                                                  _exitedDuringDrag = false;
-                                                });
-                                                _armIdle();
-                                              },
+                                      // A slider fills any bounded height, which would stretch
+                                      // the bar over the whole video.
+                                      child: SizedBox(
+                                        height: 48,
+                                        child: Slider(
+                                          key: const ValueKey('video-position'),
+                                          label: formatVideoTime(position),
+                                          min: 0,
+                                          max: end > 0 ? end : 1,
+                                          value: position.inMilliseconds
+                                              .toDouble()
+                                              .clamp(0, end > 0 ? end : 1),
+                                          semanticFormatterCallback: (value) =>
+                                              '${l10n.videoPosition}: ${formatVideoTime(Duration(milliseconds: value.round()))}',
+                                          onChangeStart: end <= 0
+                                              ? null
+                                              : (value) {
+                                                  _idle?.cancel();
+                                                  setState(() {
+                                                    _shown = true;
+                                                    _drag = value;
+                                                  });
+                                                },
+                                          onChanged: end <= 0
+                                              ? null
+                                              : (value) => setState(
+                                                  () => _drag = value,
+                                                ),
+                                          onChangeEnd: end <= 0
+                                              ? null
+                                              : (value) async {
+                                                  await _seek(
+                                                    Duration(
+                                                      milliseconds: value
+                                                          .round(),
+                                                    ),
+                                                  );
+                                                  if (!mounted) return;
+                                                  setState(() {
+                                                    _drag = null;
+                                                    if (_exitedDuringDrag) {
+                                                      _shown = false;
+                                                    }
+                                                    _exitedDuringDrag = false;
+                                                  });
+                                                  _armIdle();
+                                                },
+                                        ),
                                       ),
                                     );
                                     final style = Theme.of(context)
