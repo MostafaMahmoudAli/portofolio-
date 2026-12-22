@@ -98,8 +98,8 @@ Future<void> main() async {
       // The focused card is the one that faces the viewer.
       final card = find.byKey(const ValueKey('featured-card-egypt-abroad'));
       expect(card, findsOneWidget);
-      expect(tester.getSize(card).width, closeTo(340, 0.1));
-      expect(tester.getSize(card).height, closeTo(386, 0.1));
+      expect(tester.getSize(card).width, closeTo(312, 0.1));
+      expect(tester.getSize(card).height, closeTo(356, 0.1));
 
       // The whole stage fits the viewport height.
       expect(tester.getSize(stage).height, lessThanOrEqualTo(900));

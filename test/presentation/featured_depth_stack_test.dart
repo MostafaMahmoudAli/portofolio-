@@ -75,7 +75,9 @@ void main() {
         );
         await showStage(tester);
 
-        final stage = tester.getRect(find.byKey(const ValueKey('featured-stage')));
+        final stage = tester.getRect(
+          find.byKey(const ValueKey('featured-stage')),
+        );
         expect(stage.width, lessThanOrEqualTo(width));
 
         final projects = featuredProjects();
@@ -88,10 +90,7 @@ void main() {
           // The project of this step sits in the centre of the stage.
           final active = cardOf(projects[i].slug);
           expect(active, findsOneWidget);
-          expect(
-            tester.getRect(active).center.dx,
-            closeTo(stage.center.dx, 1),
-          );
+          expect(tester.getRect(active).center.dx, closeTo(stage.center.dx, 1));
           expect(tester.takeException(), isNull);
           await tester.tap(nextButton());
           await helpers.frames(tester, 16);
@@ -244,33 +243,34 @@ void main() {
     final chevron = tester.widget<Focus>(prevButton()).focusNode!;
     chevron.requestFocus();
     await tester.pump();
-    final ring = tester
-        .widget<AnimatedContainer>(
-          find.descendant(
-            of: prevButton(),
-            matching: find.byType(AnimatedContainer),
-          ),
-        )
-        .decoration as BoxDecoration;
+    final ring =
+        tester
+                .widget<AnimatedContainer>(
+                  find.descendant(
+                    of: prevButton(),
+                    matching: find.byType(AnimatedContainer),
+                  ),
+                )
+                .decoration
+            as BoxDecoration;
     final border = ring.border! as Border;
     expect(border.top.color, AppPalette.light.accentInk);
     expect(border.top.width, 2);
 
     // The dots are focusable on a desktop and ring the focused one.
-    final dot = tester.widget<Focus>(
-      find.byKey(const ValueKey('featured-dot-focus-1')),
-    ).focusNode!;
+    final dot = tester
+        .widget<Focus>(find.byKey(const ValueKey('featured-dot-focus-1')))
+        .focusNode!;
     dot.requestFocus();
     await tester.pump();
-    final dotRing = tester
-        .widget<DecoratedBox>(
-          find.byKey(const ValueKey('featured-dot-ring-1')),
-        )
-        .decoration as BoxDecoration;
-    expect(
-      (dotRing.border! as Border).top.color,
-      AppPalette.light.accentInk,
-    );
+    final dotRing =
+        tester
+                .widget<DecoratedBox>(
+                  find.byKey(const ValueKey('featured-dot-ring-1')),
+                )
+                .decoration
+            as BoxDecoration;
+    expect((dotRing.border! as Border).top.color, AppPalette.light.accentInk);
     expect(tester.takeException(), isNull);
     await helpers.unmount(tester);
   });
@@ -405,9 +405,7 @@ void main() {
     expect(find.text('04 / 06'), findsOneWidget);
     expect(find.bySemanticsLabel('Project 4 of 6'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(
-        featuredProjects()[3].title.of(const Locale('en')),
-      ),
+      find.bySemanticsLabel(featuredProjects()[3].title.of(const Locale('en'))),
       findsWidgets,
     );
     semantics.dispose();

@@ -226,7 +226,7 @@ void main() {
   });
 
   testWidgets(
-    'controls hide after 1s or mouse exit and stay paused while hovered',
+    'controls hide after 3s or mouse exit and stay paused while hovered',
     (tester) async {
       await pumpPlayer(tester, reduced: false);
       double opacity() => tester
@@ -237,7 +237,7 @@ void main() {
       // Start the idle interval from a known interaction.
       await tester.tapAt(tester.getCenter(find.byType(ProjectVideoControls)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 2900));
       expect(opacity(), 1);
       await tester.pump(const Duration(milliseconds: 101));
       expect(opacity(), 0);
@@ -265,6 +265,28 @@ void main() {
       await mouse.removePointer();
     },
   );
+
+  testWidgets('a pointer resting on the pause button keeps the bar up', (
+    tester,
+  ) async {
+    await pumpPlayer(tester, reduced: false);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.byKey(const ValueKey('video-controls-bar')),
+        )
+        .opacity;
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byTooltip('Pause video')));
+    await frames(tester, 2);
+    // Playing, and the pointer stopped moving on the button.
+    await tester.pump(const Duration(seconds: 5));
+    expect(opacity(), 1);
+    await tester.tap(find.byTooltip('Pause video'));
+    await frames(tester, 2);
+    expect(find.byTooltip('Play video'), findsOneWidget);
+    await mouse.removePointer();
+  });
 
   testWidgets('Space and arrows control the focused player', (tester) async {
     await pumpPlayer(tester);

@@ -76,22 +76,22 @@ class _StageGeometry {
 
   factory _StageGeometry.of(ScreenSize screen) => switch (screen) {
     ScreenSize.phone => const _StageGeometry(
-      stageHeight: 364,
-      cardWidth: 200,
-      cardHeight: 300,
-      spreadStep: 86,
+      stageHeight: 354,
+      cardWidth: 190,
+      cardHeight: 290,
+      spreadStep: 82,
     ),
     ScreenSize.tablet => const _StageGeometry(
-      stageHeight: 420,
-      cardWidth: 280,
-      cardHeight: 356,
-      spreadStep: 125,
+      stageHeight: 392,
+      cardWidth: 258,
+      cardHeight: 328,
+      spreadStep: 115,
     ),
     ScreenSize.desktop => const _StageGeometry(
-      stageHeight: 450,
-      cardWidth: 340,
-      cardHeight: 386,
-      spreadStep: 148,
+      stageHeight: 420,
+      cardWidth: 312,
+      cardHeight: 356,
+      spreadStep: 136,
     ),
   };
 
@@ -117,7 +117,8 @@ class _DepthStack extends StatefulWidget {
   State<_DepthStack> createState() => _DepthStackState();
 }
 
-class _DepthStackState extends State<_DepthStack> with TickerProviderStateMixin {
+class _DepthStackState extends State<_DepthStack>
+    with TickerProviderStateMixin {
   static const _transitionDuration = Duration(milliseconds: 620);
   static const _floatDuration = Duration(seconds: 6);
 
@@ -214,8 +215,7 @@ class _DepthStackState extends State<_DepthStack> with TickerProviderStateMixin 
     // One card widget per project, built once per transition. The animated
     // frames only rebuild the transform, never the card contents.
     final cards = <Widget>[
-      for (var i = 0; i < count; i++)
-        _buildCard(i, count, rtl, geometry),
+      for (var i = 0; i < count; i++) _buildCard(i, count, rtl, geometry),
     ];
 
     return Column(
@@ -269,12 +269,7 @@ class _DepthStackState extends State<_DepthStack> with TickerProviderStateMixin 
 
   /// One card: the card contents are static, so only the transform is
   /// rebuilt on every animated frame.
-  Widget _buildCard(
-    int index,
-    int count,
-    bool rtl,
-    _StageGeometry geometry,
-  ) {
+  Widget _buildCard(int index, int count, bool rtl, _StageGeometry geometry) {
     final card = AnimatedBuilder(
       animation: _transition,
       child: _DepthCard(
@@ -491,18 +486,18 @@ class _StackCounter extends StatelessWidget {
       label: l10n.projectPosition(index + 1, total),
       excludeSemantics: true,
       child: // The counter is a number pair, so it reads the same way in
-      // every language.
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            '${(index + 1).toString().padLeft(2, '0')} / '
-            '${total.toString().padLeft(2, '0')}',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: palette.mutedText,
-              letterSpacing: 1.2,
+          // every language.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              '${(index + 1).toString().padLeft(2, '0')} / '
+              '${total.toString().padLeft(2, '0')}',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: palette.mutedText,
+                letterSpacing: 1.2,
+              ),
             ),
           ),
-        ),
     );
   }
 }
@@ -567,10 +562,7 @@ class _StackDot extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: palette.accentInk, width: 2),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: mark,
-              ),
+              child: Padding(padding: const EdgeInsets.all(4), child: mark),
             ),
           ),
         );
@@ -730,8 +722,8 @@ class _DepthCardState extends State<_DepthCard> {
     final capture = active && !MediaQuery.disableAnimationsOf(context)
         ? Hero(
             tag: 'project-${project.slug}',
-            flightShuttleBuilder:
-                (context, animation, direction, from, to) => poster,
+            flightShuttleBuilder: (context, animation, direction, from, to) =>
+                poster,
             child: poster,
           )
         : poster;
@@ -1007,7 +999,10 @@ class _HazePainter extends CustomPainter {
     void blob(Offset center, double radius, double alpha) {
       final paint = Paint()
         ..shader = RadialGradient(
-          colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0)],
+          colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0),
+          ],
         ).createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawCircle(center, radius, paint);
     }

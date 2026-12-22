@@ -104,7 +104,10 @@ class _MinWidth extends StatelessWidget {
       alignment: Alignment.topCenter,
       child: SizedBox.fromSize(
         size: size,
-        child: MediaQuery(data: media.copyWith(size: size), child: child),
+        child: MediaQuery(
+          data: media.copyWith(size: size),
+          child: child,
+        ),
       ),
     );
   }

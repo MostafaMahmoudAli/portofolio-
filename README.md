@@ -96,7 +96,7 @@ platform is omitted, not replaced by a duplicate demo.
 
 Video controls provide play/pause, ±5-second seeking, a scrubber and mute. Focus
 the player to use Space and Left/Right. The timeline stays LTR with Western-digit
-clocks in either language. Controls hide one second after the last interaction
+clocks in either language. Controls hide three seconds after the last interaction
 while playing, and immediately when the mouse leaves the video, whether playing
 or paused. While paused, they stay visible until the mouse leaves. Narrow frames
 use two rows and omit clock labels below 220px; touch targets remain at least 48×48.

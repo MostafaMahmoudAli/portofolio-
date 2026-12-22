@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../core/models/project_video.dart';
+import '../../core/utils/seekable_video.dart';
 import 'project_placeholder.dart';
 import 'project_video_controls.dart';
 
@@ -115,6 +116,9 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
   /// most once, when the controller transitions from null to created.
   Future<void> _ensureController() async {
     if (_videoError) return;
+    final uri = await seekableVideoUri(Uri.base.resolve(widget.video.src));
+    // Unmounted or scrolled away while loading; the next visit starts over.
+    if (!mounted || !_visible) return;
     final manager = VideoControllerManager.instance;
     final managed = manager.controllerFor(widget.video.src);
     if (_controller != null && managed == _controller) {
@@ -125,11 +129,7 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
       return;
     }
 
-    _controller = manager.acquire(
-      widget.video.src,
-      Uri.base.resolve(widget.video.src),
-      onEvicted: _onEvicted,
-    );
+    _controller = manager.acquire(widget.video.src, uri, onEvicted: _onEvicted);
     final controller = _controller!..addListener(_onControllerChanged);
     try {
       await controller.initialize();
