@@ -4,6 +4,7 @@ import 'package:portfolio/app.dart';
 import 'package:portfolio/core/data/content.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
 import 'package:portfolio/presentation/widgets/device_capture.dart';
 import 'package:portfolio/presentation/widgets/nav_bar.dart';
@@ -44,6 +45,7 @@ Future<void> pumpApp(
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({
     'languageCode': arabic ? 'ar' : 'en',
+    'projectView': 'wall',
   });
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
@@ -54,6 +56,7 @@ Future<void> pumpApp(
         prefs,
         platformLocale: const Locale('en'),
       ),
+      projectViewController: ProjectViewController(prefs),
     ),
   );
   await pumpFrames(tester);

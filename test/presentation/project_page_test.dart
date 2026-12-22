@@ -11,6 +11,7 @@ import 'package:portfolio/core/models/project.dart';
 import 'package:portfolio/core/models/project_video.dart';
 import 'package:portfolio/core/models/project_videos.dart';
 import 'package:portfolio/core/models/project_screen.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/router/app_router.dart';
 import 'package:portfolio/core/theme/app_theme.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
@@ -61,6 +62,7 @@ Future<GoRouter> pumpPage(
   Brightness brightness = Brightness.light,
   Content? data,
   GoRouter? routing,
+  ProjectView view = ProjectView.wall,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -68,21 +70,24 @@ Future<GoRouter> pumpPage(
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: reducedMotion);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'projectView': view.name});
   final prefs = await SharedPreferences.getInstance();
   final theme = ThemeController(prefs);
   final locale = LocaleController(prefs, platformLocale: Locale(language));
+  final projectView = ProjectViewController(prefs);
   final router = routing ?? createRouter(initialLocation: location);
   addTearDown(() {
     router.dispose();
     theme.dispose();
     locale.dispose();
+    projectView.dispose();
   });
   await tester.pumpWidget(
     AppScope(
       content: data ?? content,
       theme: theme,
       locale: locale,
+      projectView: projectView,
       child: MaterialApp.router(
         routerConfig: router,
         locale: Locale(language),

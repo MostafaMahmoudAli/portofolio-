@@ -4,6 +4,7 @@ import 'package:portfolio/app.dart';
 import 'package:portfolio/core/data/content.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -33,6 +34,7 @@ Future<void> pumpApp(
         prefs,
         platformLocale: const Locale('en'),
       ),
+      projectViewController: ProjectViewController(prefs),
     ),
   );
   await pumpFrames(tester);

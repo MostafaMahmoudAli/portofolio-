@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/data/content_repository.dart';
 import 'core/localization/locale_controller.dart';
+import 'core/project_view/project_view_controller.dart';
 import 'core/theme/theme_controller.dart';
 
 Future<void> main() async {
@@ -16,6 +17,7 @@ Future<void> main() async {
       content: content,
       themeController: ThemeController(prefs),
       localeController: LocaleController(prefs),
+      projectViewController: ProjectViewController(prefs),
     ),
   );
 }

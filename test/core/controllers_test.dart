@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,6 +61,23 @@ void main() {
         LocaleController(prefs, platformLocale: const Locale('en')).isArabic,
         isTrue,
       );
+    });
+  });
+
+  group('ProjectViewController', () {
+    test('starts from the grid when nothing is saved', () async {
+      expect(ProjectViewController(await prefsWith({})).value, ProjectView.grid);
+    });
+
+    test('an unknown saved view falls back to the grid', () async {
+      final prefs = await prefsWith({'projectView': 'carousel'});
+      expect(ProjectViewController(prefs).value, ProjectView.grid);
+    });
+
+    test('the choice is remembered', () async {
+      final prefs = await prefsWith({});
+      ProjectViewController(prefs).select(ProjectView.wall);
+      expect(ProjectViewController(prefs).value, ProjectView.wall);
     });
   });
 }

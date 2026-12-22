@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'core/app_scope.dart';
 import 'core/data/content.dart';
 import 'core/localization/locale_controller.dart';
+import 'core/project_view/project_view_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -20,11 +21,13 @@ class PortfolioApp extends StatefulWidget {
     required this.content,
     required this.themeController,
     required this.localeController,
+    required this.projectViewController,
   });
 
   final Content content;
   final ThemeController themeController;
   final LocaleController localeController;
+  final ProjectViewController projectViewController;
 
   @override
   State<PortfolioApp> createState() => _PortfolioAppState();
@@ -45,6 +48,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
       content: widget.content,
       theme: widget.themeController,
       locale: widget.localeController,
+      projectView: widget.projectViewController,
       child: ListenableBuilder(
         listenable: Listenable.merge([
           widget.themeController,

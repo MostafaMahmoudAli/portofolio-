@@ -5,6 +5,7 @@ import 'package:portfolio/app.dart';
 import 'package:portfolio/core/data/content.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/app_colors.dart';
 import 'package:portfolio/presentation/widgets/nav_menu_sheet.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
@@ -48,6 +49,7 @@ Future<void> pumpApp(WidgetTester tester, {bool reduceMotion = false}) async {
         prefs,
         platformLocale: const Locale('en'),
       ),
+      projectViewController: ProjectViewController(prefs),
     ),
   );
   await tester.pump();

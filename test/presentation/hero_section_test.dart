@@ -6,6 +6,7 @@ import 'package:portfolio/app.dart';
 import 'package:portfolio/core/data/content.dart';
 import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/localization/locale_controller.dart';
+import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/theme_controller.dart';
 import 'package:portfolio/l10n/app_localizations.dart';
 import 'package:portfolio/presentation/sections/hero_section.dart';
@@ -48,6 +49,7 @@ Future<void> pumpHome(
       content: content,
       themeController: ThemeController(prefs),
       localeController: LocaleController(prefs, platformLocale: locale),
+      projectViewController: ProjectViewController(prefs),
     ),
   );
   await tester.pump();
