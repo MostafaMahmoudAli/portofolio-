@@ -687,7 +687,7 @@ class _Neighbours extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => context.push('/projects/${project.slug}'),
+          onTap: () => context.go('/projects/${project.slug}'),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(

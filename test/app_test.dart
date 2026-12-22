@@ -78,7 +78,9 @@ Future<void> main() async {
   });
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    // These whole-app tests exercise the gallery wall's details page, so the
+    // view is pinned to it.
+    SharedPreferences.setMockInitialValues({'projectView': 'wall'});
     prefs = await SharedPreferences.getInstance();
   });
 

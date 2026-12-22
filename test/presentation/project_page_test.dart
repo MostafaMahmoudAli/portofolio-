@@ -145,8 +145,8 @@ String? imageUrlOf(Image image) {
   return null;
 }
 
-Future<void> bottom(WidgetTester tester) async {
-  final scroll = scrollOf(tester, ProjectPage);
+Future<void> bottom(WidgetTester tester, {Type page = ProjectPage}) async {
+  final scroll = scrollOf(tester, page);
   for (var i = 0; i < 8; i++) {
     scroll.jumpTo(scroll.maxScrollExtent);
     await frames(tester, 2);

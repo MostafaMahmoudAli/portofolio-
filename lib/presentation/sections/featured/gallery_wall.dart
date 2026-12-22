@@ -217,7 +217,7 @@ class _GalleryBandState extends State<_GalleryBand> {
         label: l10n.openProject(title),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => context.push('/projects/${project.slug}'),
+          onTap: () => context.go('/projects/${project.slug}'),
           child: Opacity(
             key: _bandKey,
             opacity: opacity,
@@ -304,7 +304,7 @@ class _WallLabel extends StatelessWidget {
         ],
         const SizedBox(height: 10),
         TextButton(
-          onPressed: () => context.push('/projects/${project.slug}'),
+          onPressed: () => context.go('/projects/${project.slug}'),
           style: TextButton.styleFrom(
             foregroundColor: palette.accentInk,
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),

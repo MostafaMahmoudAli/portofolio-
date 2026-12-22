@@ -23,7 +23,9 @@ Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   app.content = helpers.content = await const ContentRepository().load();
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    // The app-level project page is the gallery wall's one, so the view is
+    // pinned to it.
+    SharedPreferences.setMockInitialValues({'projectView': 'wall'});
     app.prefs = await SharedPreferences.getInstance();
     VideoPlayerPlatform.instance = FakeVideoPlatform();
     VisibilityDetectorController.instance.updateInterval = Duration.zero;

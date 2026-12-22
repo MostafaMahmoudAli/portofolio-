@@ -4,8 +4,8 @@ import 'package:portfolio/core/data/content_repository.dart';
 import 'package:portfolio/core/models/project.dart';
 import 'package:portfolio/core/project_view/project_view_controller.dart';
 import 'package:portfolio/core/theme/app_colors.dart';
+import 'package:portfolio/presentation/pages/classic_project_page.dart';
 import 'package:portfolio/presentation/pages/home_page.dart';
-import 'package:portfolio/presentation/pages/project_page.dart';
 import 'package:portfolio/presentation/sections/featured_projects.dart';
 import 'package:portfolio/presentation/widgets/project_placeholder.dart';
 import 'package:portfolio/presentation/widgets/project_poster.dart';
@@ -329,7 +329,7 @@ void main() {
     await helpers.frames(tester, 16);
 
     expect(
-      tester.widget<ProjectPage>(find.byType(ProjectPage)).slug,
+      tester.widget<ClassicProjectPage>(find.byType(ClassicProjectPage)).slug,
       projects[0].slug,
     );
     expect(tester.takeException(), isNull);
@@ -424,7 +424,7 @@ void main() {
       closeTo(stage.center.dx, 1),
     );
     // The project was not opened.
-    expect(find.byType(ProjectPage), findsNothing);
+    expect(find.byType(ClassicProjectPage), findsNothing);
     expect(tester.takeException(), isNull);
     await helpers.unmount(tester);
   });
