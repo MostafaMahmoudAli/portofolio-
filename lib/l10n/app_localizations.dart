@@ -476,6 +476,30 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get details;
 
+  /// No description provided for @changeView.
+  ///
+  /// In en, this message translates to:
+  /// **'Change view'**
+  String get changeView;
+
+  /// No description provided for @viewGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get viewGrid;
+
+  /// No description provided for @viewStack.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth stack'**
+  String get viewStack;
+
+  /// No description provided for @viewWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery wall'**
+  String get viewWall;
+
   /// No description provided for @openProject.
   ///
   /// In en, this message translates to:

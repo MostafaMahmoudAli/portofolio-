@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../core/project_view/project_view_controller.dart';
 import '../../l10n/app_localizations.dart';
+import '../widgets/project_view_menu.dart';
 import '../widgets/section_title.dart';
 import 'featured/depth_stack.dart';
 import 'featured/gallery_wall.dart';
@@ -49,9 +50,18 @@ class FeaturedProjectsSection extends StatelessWidget {
                   // The depth stack needs the air its design asks for.
                   bottom: view == ProjectView.stack ? 40 : 6,
                 ),
-                child: SectionTitle(
-                  l10n.featuredProjects,
-                  eyebrow: l10n.eyebrowProjects,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 16,
+                  runSpacing: 12,
+                  children: [
+                    SectionTitle(
+                      l10n.featuredProjects,
+                      eyebrow: l10n.eyebrowProjects,
+                    ),
+                    const ProjectViewMenu(),
+                  ],
                 ),
               ),
             ),

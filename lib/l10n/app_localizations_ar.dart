@@ -207,6 +207,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get details => 'التفاصيل';
 
   @override
+  String get changeView => 'تغيير طريقة العرض';
+
+  @override
+  String get viewGrid => 'شبكة';
+
+  @override
+  String get viewStack => 'بطاقات متراكبة';
+
+  @override
+  String get viewWall => 'جدار المعرض';
+
+  @override
   String openProject(String title) {
     return 'عرض مشروع: $title';
   }

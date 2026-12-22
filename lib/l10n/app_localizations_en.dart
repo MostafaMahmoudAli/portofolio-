@@ -207,6 +207,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get details => 'Details';
 
   @override
+  String get changeView => 'Change view';
+
+  @override
+  String get viewGrid => 'Grid';
+
+  @override
+  String get viewStack => 'Depth stack';
+
+  @override
+  String get viewWall => 'Gallery wall';
+
+  @override
   String openProject(String title) {
     return 'View project: $title';
   }
