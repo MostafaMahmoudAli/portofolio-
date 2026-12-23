@@ -13,9 +13,9 @@ same site without that last commit, which only updated the resume PDF.
 ## Views
 | View | Home section from | Details page |
 |---|---|---|
-| Grid (default) | `main` | Classic |
+| Grid | `main` | Classic |
 | Depth stack | `plan/depth-stack` | Classic |
-| Gallery wall | `plan/depth-gallery-studio-split` | Studio Split |
+| Gallery wall (default) | `plan/depth-gallery-studio-split` | Studio Split |
 
 "Classic" is the page in `plan/depth-stack`: the live page plus the fix that
 keeps the pinned video clickable after scrolling. Depth stack never had a page of
@@ -25,9 +25,10 @@ its own, so three views need two pages, not three.
 - A "Change view" button sits in the Featured Projects header. It opens a small
   menu with the three names and a check on the current one.
 - Choosing a view swaps the section at once and keeps the header in place.
-- The choice is saved in the browser. New visitors get Grid.
+- The choice is saved in the browser. New visitors get Gallery wall
+  (Mostafa's change, 2026-12-23; it was Grid).
 - Project links stay the same (`/#/projects/<slug>`). A shared link opens the page
-  that matches the visitor's own saved view, or Classic when there is none.
+  that matches the visitor's own saved view, or Studio Split when there is none.
 - Works in Arabic and English, light and dark, on phones, and by keyboard.
 
 ## Approaches considered

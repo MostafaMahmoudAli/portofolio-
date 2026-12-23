@@ -65,19 +65,19 @@ void main() {
   });
 
   group('ProjectViewController', () {
-    test('starts from the grid when nothing is saved', () async {
-      expect(ProjectViewController(await prefsWith({})).value, ProjectView.grid);
+    test('starts from the gallery wall when nothing is saved', () async {
+      expect(ProjectViewController(await prefsWith({})).value, ProjectView.wall);
     });
 
-    test('an unknown saved view falls back to the grid', () async {
+    test('an unknown saved view falls back to the gallery wall', () async {
       final prefs = await prefsWith({'projectView': 'carousel'});
-      expect(ProjectViewController(prefs).value, ProjectView.grid);
+      expect(ProjectViewController(prefs).value, ProjectView.wall);
     });
 
     test('the choice is remembered', () async {
       final prefs = await prefsWith({});
-      ProjectViewController(prefs).select(ProjectView.wall);
-      expect(ProjectViewController(prefs).value, ProjectView.wall);
+      ProjectViewController(prefs).select(ProjectView.grid);
+      expect(ProjectViewController(prefs).value, ProjectView.grid);
     });
   });
 }
