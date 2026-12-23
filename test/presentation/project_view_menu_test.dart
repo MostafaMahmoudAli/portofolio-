@@ -34,6 +34,13 @@ Future<void> showFeatured(WidgetTester tester) async {
   expect(title, findsOneWidget);
   await Scrollable.ensureVisible(tester.element(title), alignment: 0);
   await helpers.frames(tester, 4);
+  // The nav bar is 72 px tall and sits over the content, so a header parked
+  // at the very top cannot be tapped. Leave that much room above it.
+  final position = helpers.scrollOf(tester, HomePage);
+  position.jumpTo(
+    (position.pixels - 72).clamp(0.0, position.maxScrollExtent),
+  );
+  await helpers.frames(tester, 2);
 }
 
 ProjectViewController controllerOf(WidgetTester tester) =>
@@ -62,6 +69,57 @@ void main() {
         matching: find.byKey(const ValueKey('project-view-button')),
       ),
       findsOneWidget,
+    );
+    await helpers.unmount(tester);
+  });
+
+  testWidgets('the button shares the title row on a wide screen', (
+    tester,
+  ) async {
+    await helpers.pumpPage(
+      tester,
+      location: '/',
+      width: 1440,
+      view: ProjectView.grid,
+      reducedMotion: true,
+    );
+    await showFeatured(tester);
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomePage)));
+    final title = find.text(l10n.featuredProjects);
+    final button = find.byKey(const ValueKey('project-view-button'));
+
+    final titleRect = tester.getRect(title);
+    final buttonRect = tester.getRect(button);
+
+    // The button keeps the title's row instead of dropping under it.
+    expect(buttonRect.top, lessThan(titleRect.bottom));
+    expect(buttonRect.bottom, greaterThan(titleRect.top));
+
+    // And it sits at the far end of that row.
+    final header = find.ancestor(of: button, matching: find.byType(Wrap)).first;
+    expect(buttonRect.right, closeTo(tester.getRect(header).right, 1));
+
+    await helpers.unmount(tester);
+  });
+
+  testWidgets('the button drops below the title on a phone', (tester) async {
+    await helpers.pumpPage(
+      tester,
+      location: '/',
+      width: 375,
+      view: ProjectView.grid,
+      reducedMotion: true,
+    );
+    await showFeatured(tester);
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomePage)));
+    final title = find.text(l10n.featuredProjects);
+    final button = find.byKey(const ValueKey('project-view-button'));
+
+    expect(
+      tester.getRect(button).top,
+      greaterThanOrEqualTo(tester.getRect(title).bottom),
     );
     await helpers.unmount(tester);
   });

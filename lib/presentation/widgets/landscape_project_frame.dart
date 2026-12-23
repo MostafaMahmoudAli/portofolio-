@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/project.dart';
 import '../../core/theme/app_colors.dart';
+import 'project_placeholder.dart';
 import 'project_poster.dart';
 import 'project_video_player.dart';
 
@@ -70,6 +71,9 @@ class LandscapeProjectFrame extends StatelessWidget {
                                   key: ValueKey(video.src),
                                   video: video,
                                   title: title,
+                                  errorFallback: ProjectPlaceholder(
+                                    title: title,
+                                  ),
                                 );
                         },
                       ),

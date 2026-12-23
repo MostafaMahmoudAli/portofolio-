@@ -56,9 +56,14 @@ class FeaturedProjectsSection extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 12,
                   children: [
-                    SectionTitle(
-                      l10n.featuredProjects,
-                      eyebrow: l10n.eyebrowProjects,
+                    // The title takes only the width it needs: its eyebrow
+                    // row would otherwise fill the section and push the
+                    // button onto a row of its own.
+                    IntrinsicWidth(
+                      child: SectionTitle(
+                        l10n.featuredProjects,
+                        eyebrow: l10n.eyebrowProjects,
+                      ),
                     ),
                     const ProjectViewMenu(),
                   ],

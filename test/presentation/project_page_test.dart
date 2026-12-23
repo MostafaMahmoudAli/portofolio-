@@ -872,6 +872,38 @@ Future<void> main() async {
     await unmount(tester);
   });
 
+  testWidgets('the chosen frame survives a long scroll', (tester) async {
+    await pumpPage(tester, location: '/projects/egypt-abroad', width: 600);
+    final rail = find.byKey(const ValueKey('device-rail'));
+    final thumbs = find.descendant(
+      of: rail,
+      matching: find.byType(AnimatedContainer),
+    );
+    await tester.tap(thumbs.at(2));
+    await frames(tester);
+    expect(
+      tester.widget<DeviceCapture>(find.byType(DeviceCapture)).src,
+      'media/egypt-abroad/screens/03.jpg',
+    );
+
+    // The stage sits in a lazy sliver: scrolling far away and back must not
+    // throw the chosen frame away.
+    final scroll = scrollOf(tester, ProjectPage);
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await frames(tester, 4);
+    // The stage is gone from the tree this far down: it was really rebuilt.
+    expect(find.byType(DeviceCapture), findsNothing);
+    scroll.jumpTo(0);
+    await frames(tester, 4);
+    expect(find.byType(DeviceCapture), findsOneWidget);
+
+    expect(
+      tester.widget<DeviceCapture>(find.byType(DeviceCapture)).src,
+      'media/egypt-abroad/screens/03.jpg',
+    );
+    await unmount(tester);
+  });
+
   testWidgets('the technical notes accordion opens and closes', (tester) async {
     await pumpPage(tester, location: '/projects/egypt-abroad');
     final accordion = find.byType(ProjectNotesAccordion);

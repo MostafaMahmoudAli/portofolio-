@@ -95,6 +95,7 @@ class ProjectVideoPlayer extends StatefulWidget {
     required this.video,
     required this.title,
     this.fieldColor = Colors.black,
+    this.errorFallback,
   });
 
   final ProjectVideo video;
@@ -103,6 +104,9 @@ class ProjectVideoPlayer extends StatefulWidget {
   /// The colour behind the capture. The walkthrough panel letterboxes a
   /// portrait capture on a dark field instead of cropping it.
   final Color fieldColor;
+
+  /// Replaces the "Video unavailable" card when the video cannot be played.
+  final Widget? errorFallback;
 
   @override
   State<ProjectVideoPlayer> createState() => _ProjectVideoPlayerState();
@@ -217,7 +221,7 @@ class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     if (_videoError) {
-      return _VideoErrorCard(title: widget.title);
+      return widget.errorFallback ?? _VideoErrorCard(title: widget.title);
     }
 
     final ratio = MediaQuery.devicePixelRatioOf(context);

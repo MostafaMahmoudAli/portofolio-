@@ -119,9 +119,8 @@ void main() {
       final placeholders = tester.widgetList<ProjectPlaceholder>(
         find.descendant(of: media, matching: find.byType(ProjectPlaceholder)),
       );
-      // A failed video shows the shared player's error card, not a second
-      // placeholder.
-      expect(placeholders.length, 1);
+      expect(placeholders.length, 2);
+      expect(find.text('Video unavailable'), findsNothing);
       for (final element
           in find
               .descendant(of: media, matching: find.byType(ProjectPlaceholder))

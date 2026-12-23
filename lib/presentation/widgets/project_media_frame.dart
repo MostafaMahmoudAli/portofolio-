@@ -4,6 +4,7 @@ import '../../core/models/project.dart';
 import '../../core/models/project_video.dart';
 import '../../core/models/project_videos.dart';
 import 'phone_frame.dart';
+import 'project_placeholder.dart';
 import 'project_poster.dart';
 import 'project_video_player.dart';
 
@@ -69,6 +70,9 @@ class ProjectMediaFrame extends StatelessWidget {
                     key: ValueKey(video.src),
                     video: video,
                     title: project.title.of(Localizations.localeOf(context)),
+                    errorFallback: ProjectPlaceholder(
+                      title: project.title.of(Localizations.localeOf(context)),
+                    ),
                   ),
                 ),
             ],
